@@ -1,0 +1,522 @@
+competition,market,team,live %,shadow %,diff
+sl1,Winner,Panathinaikos,62.5,62.2,-0.3
+sl1,Winner,Olympiakos Piraeus,26.2,26.2,0.0
+sl1,Winner,AEK Athens,10.8,10.9,0.1
+sl1,Winner,PAOK,0.5,0.6,0.1
+sl1,Winner,Aris,0.0,0.0,0.0
+sl1,Winner,OFI,0.0,0.0,0.0
+sl1,Winner,Kalamata,0.0,0.0,0.0
+sl1,Winner,Kifisia,0.0,0.0,0.0
+sl1,Winner,Iraklis 1908,0.0,0.0,0.0
+sl1,Winner,Panaitolikos,0.0,0.0,0.0
+sl1,Winner,Levadiakos,0.0,0.0,0.0
+sl1,Winner,Atromitos,0.0,0.0,0.0
+sl1,Winner,Asteras Tripolis,0.0,0.0,0.0
+sl1,Winner,Volos NFC,0.0,0.0,0.0
+sl1,Top 2,Panathinaikos,88.9,89.0,0.1
+sl1,Top 2,Olympiakos Piraeus,67.9,67.7,-0.2
+sl1,Top 2,AEK Athens,38.5,38.8,0.3
+sl1,Top 2,PAOK,4.4,4.3,-0.1
+sl1,Top 2,Aris,0.2,0.2,0.0
+sl1,Top 2,OFI,0.0,0.1,0.1
+sl1,Top 2,Kalamata,0.0,0.0,0.0
+sl1,Top 2,Kifisia,0.0,0.0,0.0
+sl1,Top 2,Iraklis 1908,0.0,0.0,0.0
+sl1,Top 2,Panaitolikos,0.0,0.0,0.0
+sl1,Top 2,Levadiakos,0.0,0.0,0.0
+sl1,Top 2,Atromitos,0.0,0.0,0.0
+sl1,Top 2,Asteras Tripolis,0.0,0.0,0.0
+sl1,Top 2,Volos NFC,0.0,0.0,0.0
+sl1,Top 4,Panathinaikos,100.0,100.0,0.0
+sl1,Top 4,Olympiakos Piraeus,99.6,99.6,0.0
+sl1,Top 4,AEK Athens,98.8,98.9,0.1
+sl1,Top 4,PAOK,74.5,75.1,0.6
+sl1,Top 4,Aris,16.2,16.0,-0.2
+sl1,Top 4,OFI,10.3,9.9,-0.4
+sl1,Top 4,Kalamata,0.3,0.1,-0.2
+sl1,Top 4,Kifisia,0.3,0.3,0.0
+sl1,Top 4,Iraklis 1908,0.0,0.0,0.0
+sl1,Top 4,Panaitolikos,0.0,0.0,0.0
+sl1,Top 4,Levadiakos,0.0,0.0,0.0
+sl1,Top 4,Atromitos,0.0,0.0,0.0
+sl1,Top 4,Asteras Tripolis,0.0,0.0,0.0
+sl1,Top 4,Volos NFC,0.0,0.0,0.0
+sl1,5th,Panathinaikos,0.0,0.0,0.0
+sl1,5th,Olympiakos Piraeus,0.3,0.3,0.0
+sl1,5th,AEK Athens,1.0,0.9,-0.1
+sl1,5th,PAOK,18.0,18.1,0.1
+sl1,5th,Aris,40.8,42.8,2.0
+sl1,5th,OFI,24.2,25.2,1.0
+sl1,5th,Kalamata,8.6,5.7,-2.9
+sl1,5th,Kifisia,6.4,6.2,-0.2
+sl1,5th,Iraklis 1908,0.4,0.3,-0.1
+sl1,5th,Panaitolikos,0.2,0.2,0.0
+sl1,5th,Levadiakos,0.1,0.1,0.0
+sl1,5th,Atromitos,0.0,0.0,0.0
+sl1,5th,Asteras Tripolis,0.0,0.0,0.0
+sl1,5th,Volos NFC,0.0,0.0,0.0
+sl1,Relegation,Panathinaikos,0.0,0.0,0.0
+sl1,Relegation,Olympiakos Piraeus,0.0,0.0,0.0
+sl1,Relegation,AEK Athens,0.0,0.0,0.0
+sl1,Relegation,PAOK,0.0,0.0,0.0
+sl1,Relegation,Aris,0.0,0.0,0.0
+sl1,Relegation,OFI,0.0,0.0,0.0
+sl1,Relegation,Kalamata,0.2,0.4,0.2
+sl1,Relegation,Kifisia,0.1,0.1,0.0
+sl1,Relegation,Iraklis 1908,9.9,11.9,2.0
+sl1,Relegation,Panaitolikos,11.1,11.9,0.8
+sl1,Relegation,Levadiakos,19.3,19.0,-0.3
+sl1,Relegation,Atromitos,29.6,28.1,-1.5
+sl1,Relegation,Asteras Tripolis,35.7,34.9,-0.8
+sl1,Relegation,Volos NFC,94.0,93.7,-0.3
+sl2,Winner,Marko,52.7,36.1,-16.6
+sl2,Winner,Panionios,16.7,17.8,1.1
+sl2,Winner,Larissa,13.2,22.2,9.0
+sl2,Winner,Niki Volos,7.8,8.6,0.8
+sl2,Winner,Kallithea,3.9,6.8,2.9
+sl2,Winner,Ellas Syros,3.3,3.4,0.1
+sl2,Winner,Panserraikos,2.4,5.0,2.6
+sl2,Winner,Asteras Tripolis II,0.0,0.0,0.0
+sl2,Winner,Panthrakikos,0.0,0.1,0.1
+sl2,Winner,Anagennisi Karditsas,0.0,0.0,0.0
+sl2,Winner,Olympiakos Piraeus II,0.0,0.0,0.0
+sl2,Winner,Nestos Chrisoupolis,0.0,0.0,0.0
+sl2,Winner,PAOK II,0.0,0.0,0.0
+sl2,Winner,Pyrgos,0.0,0.0,0.0
+sl2,Winner,Apollon Pontou,0.0,0.0,0.0
+sl2,Winner,Zakynthos,0.0,0.0,0.0
+sl2,Promotion,Marko,73.9,58.3,-15.6
+sl2,Promotion,Panionios,39.2,36.4,-2.8
+sl2,Promotion,Larissa,32.4,42.9,10.5
+sl2,Promotion,Niki Volos,22.0,20.8,-1.2
+sl2,Promotion,Kallithea,12.6,17.4,4.8
+sl2,Promotion,Ellas Syros,10.5,9.4,-1.1
+sl2,Promotion,Panserraikos,9.3,14.2,4.9
+sl2,Promotion,Asteras Tripolis II,0.0,0.0,0.0
+sl2,Promotion,Panthrakikos,0.2,0.5,0.3
+sl2,Promotion,Anagennisi Karditsas,0.0,0.0,0.0
+sl2,Promotion,Olympiakos Piraeus II,0.0,0.0,0.0
+sl2,Promotion,Nestos Chrisoupolis,0.0,0.0,0.0
+sl2,Promotion,PAOK II,0.0,0.0,0.0
+sl2,Promotion,Pyrgos,0.0,0.0,0.0
+sl2,Promotion,Apollon Pontou,0.0,0.0,0.0
+sl2,Promotion,Zakynthos,0.0,0.0,0.0
+sl2,Relegation,Marko,0.0,0.0,0.0
+sl2,Relegation,Panionios,0.0,0.0,0.0
+sl2,Relegation,Larissa,0.0,0.0,0.0
+sl2,Relegation,Niki Volos,0.0,0.0,0.0
+sl2,Relegation,Kallithea,0.0,0.0,0.0
+sl2,Relegation,Ellas Syros,0.0,0.0,0.0
+sl2,Relegation,Panserraikos,0.0,0.0,0.0
+sl2,Relegation,Asteras Tripolis II,2.8,6.8,4.0
+sl2,Relegation,Panthrakikos,2.0,2.7,0.7
+sl2,Relegation,Anagennisi Karditsas,18.0,17.6,-0.4
+sl2,Relegation,Olympiakos Piraeus II,22.9,28.9,6.0
+sl2,Relegation,Nestos Chrisoupolis,33.4,32.0,-1.4
+sl2,Relegation,PAOK II,59.1,50.6,-8.5
+sl2,Relegation,Pyrgos,74.7,82.9,8.2
+sl2,Relegation,Apollon Pontou,87.6,80.0,-7.6
+sl2,Relegation,Zakynthos,99.3,98.5,-0.8
+gamma,Group winner,Doxa Dramas,94.8,80.2,-14.6
+gamma,Group winner,Xanthi,5.2,19.1,13.9
+gamma,Group winner,Kavala,0.0,0.7,0.7
+gamma,Group winner,Orfeas Eleftheroupoli,0.0,0.0,0.0
+gamma,Group winner,Apollon Paralimniou,0.0,0.0,0.0
+gamma,Group winner,Aetos Orfani,0.0,0.0,0.0
+gamma,Group winner,PAOP Nea Amisos,0.0,0.0,0.0
+gamma,Group winner,Pavlos Melas Koutsou,0.0,0.0,0.0
+gamma,Group winner,Ardas Kastaneon,0.0,0.0,0.0
+gamma,Group winner,Doxa Neo Sidirochori,0.0,0.0,0.0
+gamma,Group winner,Iraklis Thermaikou,32.8,33.7,0.9
+gamma,Group winner,PAO Kristoni,31.6,31.7,0.1
+gamma,Group winner,Asteras Agiou Nikolaou,22.8,15.9,-6.9
+gamma,Group winner,Finikas Polichnis,9.6,10.1,0.5
+gamma,Group winner,Poseidon Nea Michaniona,2.9,7.7,4.8
+gamma,Group winner,Makedonikos Neapolis FC,0.1,0.6,0.5
+gamma,Group winner,Mpam FC,0.1,0.3,0.2
+gamma,Group winner,Polykastro,0.0,0.0,0.0
+gamma,Group winner,Panedessaikos,0.0,0.0,0.0
+gamma,Group winner,Kilkisiakos,0.0,0.0,0.0
+gamma,Group winner,Akrites Sykeon,0.0,0.0,0.0
+gamma,Group winner,Veria,61.3,51.7,-9.6
+gamma,Group winner,PAS Giannina,28.0,41.3,13.3
+gamma,Group winner,Makedonikos Siatista,6.7,3.6,-3.1
+gamma,Group winner,Doxa Masxolouriou,2.4,1.6,-0.8
+gamma,Group winner,Eordaikos,0.9,1.0,0.1
+gamma,Group winner,Naousa,0.5,0.4,-0.1
+gamma,Group winner,Anagennisi Artas,0.2,0.3,0.1
+gamma,Group winner,Kastoria,0.1,0.1,0.0
+gamma,Group winner,Thyella Katsikas,0.0,0.0,0.0
+gamma,Group winner,M. Alexandros Florinas,0.0,0.0,0.0
+gamma,Group winner,Vatolakkos,0.0,0.0,0.0
+gamma,Group winner,Trikala,97.8,92.7,-5.1
+gamma,Group winner,Ethnikos Neou Keramidiou,2.0,6.9,4.9
+gamma,Group winner,Ermis Exochis,0.1,0.4,0.3
+gamma,Group winner,Sarakinos,0.0,0.0,0.0
+gamma,Group winner,Pierikos,0.0,0.1,0.1
+gamma,Group winner,Anthoupoli,0.0,0.0,0.0
+gamma,Group winner,Elassona,0.0,0.0,0.0
+gamma,Group winner,Rigas Feraios,0.0,0.0,0.0
+gamma,Group winner,Karitsa,0.0,0.0,0.0
+gamma,Group winner,Digenis Neochori,0.0,0.0,0.0
+gamma,Group winner,Iraklis Larissa,0.0,0.0,0.0
+gamma,Group winner,Nea Artaki,85.5,75.8,-9.7
+gamma,Group winner,Lamia,6.8,17.4,10.6
+gamma,Group winner,Karystos,4.1,4.0,-0.1
+gamma,Group winner,Diagoras Agias Paraskevi,2.9,2.0,-0.9
+gamma,Group winner,Anagennisi Schimatari,0.7,0.8,0.1
+gamma,Group winner,Tamyniakos,0.0,0.0,0.0
+gamma,Group winner,Asteras Stavros,0.0,0.0,0.0
+gamma,Group winner,Fokikos,0.0,0.0,0.0
+gamma,Group winner,Kifissos Kato Tithoreas,0.0,0.0,0.0
+gamma,Group winner,Thiva,0.0,0.0,0.0
+gamma,Group winner,Katsantonis Agrafon,0.0,0.0,0.0
+gamma,Group winner,Panachaiki,52.7,50.4,-2.3
+gamma,Group winner,Panegialios,39.0,44.5,5.5
+gamma,Group winner,Preveza,6.3,3.2,-3.1
+gamma,Group winner,Atromitos Patras,2.0,1.9,-0.1
+gamma,Group winner,Aris Filiates,0.0,0.0,0.0
+gamma,Group winner,Pallixouriakos,0.0,0.0,0.0
+gamma,Group winner,Panagriniakos,0.0,0.0,0.0
+gamma,Group winner,Tilikratis,0.0,0.0,0.0
+gamma,Group winner,Platarias,0.0,0.0,0.0
+gamma,Group winner,Agios Matthaios,0.0,0.0,0.0
+gamma,Group winner,Lefkimmi,0.0,0.0,0.0
+gamma,Group winner,Levante,0.0,0.0,0.0
+gamma,Group winner,Loutraki,96.2,92.7,-3.5
+gamma,Group winner,Pelopas Kiatou,1.6,2.5,0.9
+gamma,Group winner,Miltiadis Pyrgos,0.8,2.0,1.2
+gamma,Group winner,Asteras Amaliada,1.0,1.1,0.1
+gamma,Group winner,Panargiakos,0.2,1.2,1.0
+gamma,Group winner,Iraklis Xylokastro,0.1,0.4,0.3
+gamma,Group winner,Panthouriakos,0.0,0.1,0.1
+gamma,Group winner,Telos Agras Gargalianoi,0.0,0.0,0.0
+gamma,Group winner,Asteras Vlachioti,0.0,0.0,0.0
+gamma,Group winner,Korinthos,0.0,0.0,0.0
+gamma,Group winner,Ermis Kiveri,0.0,0.0,0.0
+gamma,Group winner,Panthyreatikos,0.0,0.0,0.0
+gamma,Group winner,Apollon Smirnis,55.8,51.4,-4.4
+gamma,Group winner,Doxa Vyrona,26.0,16.4,-9.6
+gamma,Group winner,Egaleo,15.8,27.2,11.4
+gamma,Group winner,Ethnikos Piraeus,1.8,3.8,2.0
+gamma,Group winner,Diagoras,0.5,1.2,0.7
+gamma,Group winner,PAO Rouf,0.0,0.0,0.0
+gamma,Group winner,Afantou,0.0,0.0,0.0
+gamma,Group winner,Ialysos,0.0,0.0,0.0
+gamma,Group winner,Enosi Amfialis,0.0,0.0,0.0
+gamma,Group winner,Ionikos,0.0,0.0,0.0
+gamma,Group winner,Proodeftiki,0.0,0.0,0.0
+gamma,Group winner,Apollon Kalythion,0.0,0.0,0.0
+gamma,Group winner,Pannaxiakos,58.7,25.4,-33.3
+gamma,Group winner,Thyella Diastavroseos,13.4,26.4,13.0
+gamma,Group winner,Kyanos Astir Vari,10.9,23.9,13.0
+gamma,Group winner,Mykonos,9.3,9.3,0.0
+gamma,Group winner,Ilisiakos,4.7,9.6,4.9
+gamma,Group winner,Asteras Magoula,2.4,2.3,-0.1
+gamma,Group winner,Ilioupoli,0.6,2.6,2.0
+gamma,Group winner,Nea Ionia,0.1,0.4,0.3
+gamma,Group winner,Ethnikos Asteras,0.0,0.2,0.2
+gamma,Group winner,Saronikos Anavyssou,0.0,0.0,0.0
+gamma,Group winner,Acharnaikos,0.0,0.0,0.0
+gamma,Group winner,Chania Poli,91.2,90.5,-0.7
+gamma,Group winner,Giouchtas,3.8,3.1,-0.7
+gamma,Group winner,Atsalenios,4.2,4.1,-0.1
+gamma,Group winner,Ergotelis,0.5,1.8,1.3
+gamma,Group winner,Agios Nikolaos,0.2,0.4,0.2
+gamma,Group winner,Rethymniakos,0.0,0.0,0.0
+gamma,Group winner,Platanias,0.0,0.1,0.1
+gamma,Group winner,Tympaki,0.0,0.0,0.0
+gamma,Group winner,Panakrotiriakos,0.0,0.0,0.0
+gamma,Group winner,AE Neapolis,0.0,0.0,0.0
+gamma,Group winner,Olympiakos Hersonisos,0.0,0.0,0.0
+gamma,Group winner,Episkopi,0.0,0.0,0.0
+gamma,Relegation,Doxa Dramas,0.0,0.0,0.0
+gamma,Relegation,Xanthi,0.0,0.0,0.0
+gamma,Relegation,Kavala,0.4,0.2,-0.2
+gamma,Relegation,Orfeas Eleftheroupoli,1.9,5.9,4.0
+gamma,Relegation,Apollon Paralimniou,11.3,13.6,2.3
+gamma,Relegation,Aetos Orfani,16.8,16.5,-0.3
+gamma,Relegation,PAOP Nea Amisos,35.8,39.0,3.2
+gamma,Relegation,Pavlos Melas Koutsou,59.6,59.8,0.2
+gamma,Relegation,Ardas Kastaneon,75.3,68.8,-6.5
+gamma,Relegation,Doxa Neo Sidirochori,98.9,96.2,-2.7
+gamma,Relegation,Iraklis Thermaikou,0.0,0.0,0.0
+gamma,Relegation,PAO Kristoni,0.0,0.0,0.0
+gamma,Relegation,Asteras Agiou Nikolaou,0.0,0.1,0.1
+gamma,Relegation,Finikas Polichnis,0.0,0.0,0.0
+gamma,Relegation,Poseidon Nea Michaniona,0.2,0.2,0.0
+gamma,Relegation,Makedonikos Neapolis FC,3.4,3.0,-0.4
+gamma,Relegation,Mpam FC,3.9,8.2,4.3
+gamma,Relegation,Polykastro,37.2,49.7,12.5
+gamma,Relegation,Panedessaikos,72.5,72.7,0.2
+gamma,Relegation,Kilkisiakos,87.8,76.5,-11.3
+gamma,Relegation,Akrites Sykeon,95.0,89.5,-5.5
+gamma,Relegation,Veria,0.0,0.0,0.0
+gamma,Relegation,PAS Giannina,0.0,0.0,0.0
+gamma,Relegation,Makedonikos Siatista,0.2,0.6,0.4
+gamma,Relegation,Doxa Masxolouriou,1.2,2.7,1.5
+gamma,Relegation,Eordaikos,4.4,6.4,2.0
+gamma,Relegation,Naousa,4.4,7.2,2.8
+gamma,Relegation,Anagennisi Artas,10.7,10.0,-0.7
+gamma,Relegation,Kastoria,19.5,34.3,14.8
+gamma,Relegation,Thyella Katsikas,64.0,50.9,-13.1
+gamma,Relegation,M. Alexandros Florinas,95.6,88.1,-7.5
+gamma,Relegation,Vatolakkos,100.0,99.8,-0.2
+gamma,Relegation,Trikala,0.0,0.0,0.0
+gamma,Relegation,Ethnikos Neou Keramidiou,0.0,0.0,0.0
+gamma,Relegation,Ermis Exochis,0.1,0.3,0.2
+gamma,Relegation,Sarakinos,0.4,1.9,1.5
+gamma,Relegation,Pierikos,0.9,2.7,1.8
+gamma,Relegation,Anthoupoli,1.2,3.7,2.5
+gamma,Relegation,Elassona,7.8,12.9,5.1
+gamma,Relegation,Rigas Feraios,13.3,22.9,9.6
+gamma,Relegation,Karitsa,86.5,67.5,-19.0
+gamma,Relegation,Digenis Neochori,90.1,89.6,-0.5
+gamma,Relegation,Iraklis Larissa,99.8,98.6,-1.2
+gamma,Relegation,Nea Artaki,0.0,0.0,0.0
+gamma,Relegation,Lamia,0.0,0.0,0.0
+gamma,Relegation,Karystos,0.0,0.0,0.0
+gamma,Relegation,Diagoras Agias Paraskevi,0.0,0.1,0.1
+gamma,Relegation,Anagennisi Schimatari,1.2,1.8,0.6
+gamma,Relegation,Tamyniakos,10.1,23.1,13.0
+gamma,Relegation,Asteras Stavros,28.1,23.1,-5.0
+gamma,Relegation,Fokikos,31.1,33.7,2.6
+gamma,Relegation,Kifissos Kato Tithoreas,38.0,33.7,-4.3
+gamma,Relegation,Thiva,92.2,87.8,-4.4
+gamma,Relegation,Katsantonis Agrafon,99.3,96.7,-2.6
+gamma,Relegation,Panachaiki,0.0,0.0,0.0
+gamma,Relegation,Panegialios,0.0,0.0,0.0
+gamma,Relegation,Preveza,0.0,0.0,0.0
+gamma,Relegation,Atromitos Patras,0.0,0.0,0.0
+gamma,Relegation,Aris Filiates,0.0,0.1,0.1
+gamma,Relegation,Pallixouriakos,0.9,5.4,4.5
+gamma,Relegation,Panagriniakos,2.4,4.7,2.3
+gamma,Relegation,Tilikratis,5.4,5.1,-0.3
+gamma,Relegation,Platarias,29.1,34.1,5.0
+gamma,Relegation,Agios Matthaios,66.8,62.5,-4.3
+gamma,Relegation,Lefkimmi,96.8,91.7,-5.1
+gamma,Relegation,Levante,98.6,96.4,-2.2
+gamma,Relegation,Loutraki,0.0,0.0,0.0
+gamma,Relegation,Pelopas Kiatou,0.0,0.0,0.0
+gamma,Relegation,Miltiadis Pyrgos,0.0,0.2,0.2
+gamma,Relegation,Asteras Amaliada,0.0,0.3,0.3
+gamma,Relegation,Panargiakos,0.1,0.4,0.3
+gamma,Relegation,Iraklis Xylokastro,0.5,2.8,2.3
+gamma,Relegation,Panthouriakos,1.4,4.2,2.8
+gamma,Relegation,Telos Agras Gargalianoi,19.4,33.0,13.6
+gamma,Relegation,Asteras Vlachioti,55.3,39.7,-15.6
+gamma,Relegation,Korinthos,63.1,54.4,-8.7
+gamma,Relegation,Ermis Kiveri,77.6,79.8,2.2
+gamma,Relegation,Panthyreatikos,82.5,85.1,2.6
+gamma,Relegation,Apollon Smirnis,0.0,0.0,0.0
+gamma,Relegation,Doxa Vyrona,0.0,0.0,0.0
+gamma,Relegation,Egaleo,0.0,0.0,0.0
+gamma,Relegation,Ethnikos Piraeus,0.0,0.0,0.0
+gamma,Relegation,Diagoras,0.0,0.0,0.0
+gamma,Relegation,PAO Rouf,7.0,11.5,4.5
+gamma,Relegation,Afantou,17.1,27.0,9.9
+gamma,Relegation,Ialysos,42.2,43.9,1.7
+gamma,Relegation,Enosi Amfialis,43.5,59.5,16.0
+gamma,Relegation,Ionikos,51.6,30.4,-21.2
+gamma,Relegation,Proodeftiki,66.9,51.1,-15.8
+gamma,Relegation,Apollon Kalythion,71.8,76.6,4.8
+gamma,Relegation,Pannaxiakos,0.0,0.2,0.2
+gamma,Relegation,Thyella Diastavroseos,0.8,0.9,0.1
+gamma,Relegation,Kyanos Astir Vari,1.0,0.8,-0.2
+gamma,Relegation,Mykonos,1.5,3.6,2.1
+gamma,Relegation,Ilisiakos,3.6,3.5,-0.1
+gamma,Relegation,Asteras Magoula,4.4,11.3,6.9
+gamma,Relegation,Ilioupoli,23.8,14.0,-9.8
+gamma,Relegation,Nea Ionia,35.9,34.0,-1.9
+gamma,Relegation,Ethnikos Asteras,32.4,42.2,9.8
+gamma,Relegation,Saronikos Anavyssou,97.8,94.2,-3.6
+gamma,Relegation,Acharnaikos,98.9,95.3,-3.6
+gamma,Relegation,Chania Poli,0.0,0.0,0.0
+gamma,Relegation,Giouchtas,0.0,0.0,0.0
+gamma,Relegation,Atsalenios,0.0,0.0,0.0
+gamma,Relegation,Ergotelis,0.0,0.0,0.0
+gamma,Relegation,Agios Nikolaos,0.5,0.6,0.1
+gamma,Relegation,Rethymniakos,1.3,3.8,2.5
+gamma,Relegation,Platanias,4.1,4.3,0.2
+gamma,Relegation,Tympaki,7.8,16.3,8.5
+gamma,Relegation,Panakrotiriakos,19.7,21.1,1.4
+gamma,Relegation,AE Neapolis,84.2,88.7,4.5
+gamma,Relegation,Olympiakos Hersonisos,88.8,83.6,-5.2
+gamma,Relegation,Episkopi,93.5,81.5,-12.0
+gamma,Promoted,Doxa Dramas,69.5,48.1,-21.4
+gamma,Promoted,Xanthi,3.1,14.8,11.7
+gamma,Promoted,Kavala,0.0,0.5,0.5
+gamma,Promoted,Orfeas Eleftheroupoli,0.0,0.0,0.0
+gamma,Promoted,Apollon Paralimniou,0.0,0.0,0.0
+gamma,Promoted,Aetos Orfani,0.0,0.0,0.0
+gamma,Promoted,PAOP Nea Amisos,0.0,0.0,0.0
+gamma,Promoted,Pavlos Melas Koutsou,0.0,0.0,0.0
+gamma,Promoted,Ardas Kastaneon,0.0,0.0,0.0
+gamma,Promoted,Doxa Neo Sidirochori,0.0,0.0,0.0
+gamma,Promoted,Iraklis Thermaikou,10.8,11.5,0.7
+gamma,Promoted,PAO Kristoni,7.8,8.0,0.2
+gamma,Promoted,Asteras Agiou Nikolaou,5.2,2.9,-2.3
+gamma,Promoted,Finikas Polichnis,1.6,1.6,0.0
+gamma,Promoted,Poseidon Nea Michaniona,0.7,2.6,1.9
+gamma,Promoted,Makedonikos Neapolis FC,0.0,0.3,0.3
+gamma,Promoted,Mpam FC,0.0,0.0,0.0
+gamma,Promoted,Polykastro,0.0,0.0,0.0
+gamma,Promoted,Panedessaikos,0.0,0.0,0.0
+gamma,Promoted,Kilkisiakos,0.0,0.0,0.0
+gamma,Promoted,Akrites Sykeon,0.0,0.0,0.0
+gamma,Promoted,Veria,10.6,13.2,2.6
+gamma,Promoted,PAS Giannina,5.2,17.4,12.2
+gamma,Promoted,Makedonikos Siatista,0.6,0.4,-0.2
+gamma,Promoted,Doxa Masxolouriou,0.2,0.2,0.0
+gamma,Promoted,Eordaikos,0.1,0.2,0.1
+gamma,Promoted,Naousa,0.1,0.1,0.0
+gamma,Promoted,Anagennisi Artas,0.0,0.0,0.0
+gamma,Promoted,Kastoria,0.0,0.0,0.0
+gamma,Promoted,Thyella Katsikas,0.0,0.0,0.0
+gamma,Promoted,M. Alexandros Florinas,0.0,0.0,0.0
+gamma,Promoted,Vatolakkos,0.0,0.0,0.0
+gamma,Promoted,Trikala,57.1,37.8,-19.3
+gamma,Promoted,Ethnikos Neou Keramidiou,0.9,3.4,2.5
+gamma,Promoted,Ermis Exochis,0.1,0.1,0.0
+gamma,Promoted,Sarakinos,0.0,0.0,0.0
+gamma,Promoted,Pierikos,0.0,0.0,0.0
+gamma,Promoted,Anthoupoli,0.0,0.0,0.0
+gamma,Promoted,Elassona,0.0,0.0,0.0
+gamma,Promoted,Rigas Feraios,0.0,0.0,0.0
+gamma,Promoted,Karitsa,0.0,0.0,0.0
+gamma,Promoted,Digenis Neochori,0.0,0.0,0.0
+gamma,Promoted,Iraklis Larissa,0.0,0.0,0.0
+gamma,Promoted,Nea Artaki,23.4,26.2,2.8
+gamma,Promoted,Lamia,1.5,9.0,7.5
+gamma,Promoted,Karystos,0.7,1.0,0.3
+gamma,Promoted,Diagoras Agias Paraskevi,0.4,0.4,0.0
+gamma,Promoted,Anagennisi Schimatari,0.2,0.2,0.0
+gamma,Promoted,Tamyniakos,0.0,0.0,0.0
+gamma,Promoted,Asteras Stavros,0.0,0.0,0.0
+gamma,Promoted,Fokikos,0.0,0.0,0.0
+gamma,Promoted,Kifissos Kato Tithoreas,0.0,0.0,0.0
+gamma,Promoted,Thiva,0.0,0.0,0.0
+gamma,Promoted,Katsantonis Agrafon,0.0,0.0,0.0
+gamma,Promoted,Panachaiki,26.6,20.7,-5.9
+gamma,Promoted,Panegialios,20.7,21.0,0.3
+gamma,Promoted,Preveza,2.7,1.0,-1.7
+gamma,Promoted,Atromitos Patras,0.9,0.6,-0.3
+gamma,Promoted,Aris Filiates,0.0,0.0,0.0
+gamma,Promoted,Pallixouriakos,0.0,0.0,0.0
+gamma,Promoted,Panagriniakos,0.0,0.0,0.0
+gamma,Promoted,Tilikratis,0.0,0.0,0.0
+gamma,Promoted,Platarias,0.0,0.0,0.0
+gamma,Promoted,Agios Matthaios,0.0,0.0,0.0
+gamma,Promoted,Lefkimmi,0.0,0.0,0.0
+gamma,Promoted,Levante,0.0,0.0,0.0
+gamma,Promoted,Loutraki,27.0,20.8,-6.2
+gamma,Promoted,Pelopas Kiatou,0.3,0.5,0.2
+gamma,Promoted,Miltiadis Pyrgos,0.1,0.5,0.4
+gamma,Promoted,Asteras Amaliada,0.2,0.1,-0.1
+gamma,Promoted,Panargiakos,0.0,0.4,0.4
+gamma,Promoted,Iraklis Xylokastro,0.0,0.1,0.1
+gamma,Promoted,Panthouriakos,0.0,0.0,0.0
+gamma,Promoted,Telos Agras Gargalianoi,0.0,0.0,0.0
+gamma,Promoted,Asteras Vlachioti,0.0,0.0,0.0
+gamma,Promoted,Korinthos,0.0,0.0,0.0
+gamma,Promoted,Ermis Kiveri,0.0,0.0,0.0
+gamma,Promoted,Panthyreatikos,0.0,0.0,0.0
+gamma,Promoted,Apollon Smirnis,34.6,31.8,-2.8
+gamma,Promoted,Doxa Vyrona,16.1,8.4,-7.7
+gamma,Promoted,Egaleo,9.6,19.4,9.8
+gamma,Promoted,Ethnikos Piraeus,1.2,2.9,1.7
+gamma,Promoted,Diagoras,0.3,0.8,0.5
+gamma,Promoted,PAO Rouf,0.0,0.0,0.0
+gamma,Promoted,Afantou,0.0,0.0,0.0
+gamma,Promoted,Ialysos,0.0,0.0,0.0
+gamma,Promoted,Enosi Amfialis,0.0,0.0,0.0
+gamma,Promoted,Ionikos,0.0,0.0,0.0
+gamma,Promoted,Proodeftiki,0.0,0.0,0.0
+gamma,Promoted,Apollon Kalythion,0.0,0.0,0.0
+gamma,Promoted,Pannaxiakos,14.1,2.2,-11.9
+gamma,Promoted,Thyella Diastavroseos,3.2,7.4,4.2
+gamma,Promoted,Kyanos Astir Vari,2.0,5.2,3.2
+gamma,Promoted,Mykonos,1.8,1.8,0.0
+gamma,Promoted,Ilisiakos,0.9,2.1,1.2
+gamma,Promoted,Asteras Magoula,0.4,0.3,-0.1
+gamma,Promoted,Ilioupoli,0.2,1.0,0.8
+gamma,Promoted,Nea Ionia,0.0,0.1,0.1
+gamma,Promoted,Ethnikos Asteras,0.0,0.1,0.1
+gamma,Promoted,Saronikos Anavyssou,0.0,0.0,0.0
+gamma,Promoted,Acharnaikos,0.0,0.0,0.0
+gamma,Promoted,Chania Poli,34.8,46.8,12.0
+gamma,Promoted,Giouchtas,1.0,1.2,0.2
+gamma,Promoted,Atsalenios,1.1,1.6,0.5
+gamma,Promoted,Ergotelis,0.1,1.1,1.0
+gamma,Promoted,Agios Nikolaos,0.0,0.2,0.2
+gamma,Promoted,Rethymniakos,0.0,0.0,0.0
+gamma,Promoted,Platanias,0.0,0.0,0.0
+gamma,Promoted,Tympaki,0.0,0.0,0.0
+gamma,Promoted,Panakrotiriakos,0.0,0.0,0.0
+gamma,Promoted,AE Neapolis,0.0,0.0,0.0
+gamma,Promoted,Olympiakos Hersonisos,0.0,0.0,0.0
+gamma,Promoted,Episkopi,0.0,0.0,0.0
+greek_cup,Reach QF,AEK Athens,100.0,100.0,0.0
+greek_cup,Reach QF,Olympiakos Piraeus,100.0,100.0,0.0
+greek_cup,Reach QF,Panathinaikos,100.0,100.0,0.0
+greek_cup,Reach QF,PAOK,100.0,100.0,0.0
+greek_cup,Reach QF,Aris,100.0,100.0,0.0
+greek_cup,Reach QF,Atromitos,100.0,100.0,0.0
+greek_cup,Reach QF,Kalamata,100.0,100.0,0.0
+greek_cup,Reach QF,Asteras Tripolis,100.0,100.0,0.0
+greek_cup,Reach QF,Kifisia,0.0,0.0,0.0
+greek_cup,Reach QF,Larissa,0.0,0.0,0.0
+greek_cup,Reach QF,Marko,0.0,0.0,0.0
+greek_cup,Reach QF,Nestos Chrisoupolis,0.0,0.0,0.0
+greek_cup,Reach QF,Niki Volos,0.0,0.0,0.0
+greek_cup,Reach QF,OFI,0.0,0.0,0.0
+greek_cup,Reach QF,Panserraikos,0.0,0.0,0.0
+greek_cup,Reach QF,Volos NFC,0.0,0.0,0.0
+greek_cup,Reach SF,AEK Athens,72.1,72.5,0.4
+greek_cup,Reach SF,Olympiakos Piraeus,80.9,83.4,2.5
+greek_cup,Reach SF,Panathinaikos,62.5,63.2,0.7
+greek_cup,Reach SF,PAOK,37.5,36.8,-0.7
+greek_cup,Reach SF,Aris,27.9,27.5,-0.4
+greek_cup,Reach SF,Atromitos,61.2,61.6,0.4
+greek_cup,Reach SF,Kalamata,19.1,16.6,-2.5
+greek_cup,Reach SF,Asteras Tripolis,38.8,38.4,-0.4
+greek_cup,Reach SF,Kifisia,0.0,0.0,0.0
+greek_cup,Reach SF,Larissa,0.0,0.0,0.0
+greek_cup,Reach SF,Marko,0.0,0.0,0.0
+greek_cup,Reach SF,Nestos Chrisoupolis,0.0,0.0,0.0
+greek_cup,Reach SF,Niki Volos,0.0,0.0,0.0
+greek_cup,Reach SF,OFI,0.0,0.0,0.0
+greek_cup,Reach SF,Panserraikos,0.0,0.0,0.0
+greek_cup,Reach SF,Volos NFC,0.0,0.0,0.0
+greek_cup,Reach Final,AEK Athens,65.5,66.5,1.0
+greek_cup,Reach Final,Olympiakos Piraeus,48.4,49.7,1.3
+greek_cup,Reach Final,Panathinaikos,31.9,32.3,0.4
+greek_cup,Reach Final,PAOK,15.8,15.1,-0.7
+greek_cup,Reach Final,Aris,21.0,20.8,-0.2
+greek_cup,Reach Final,Atromitos,8.6,8.6,0.0
+greek_cup,Reach Final,Kalamata,3.9,2.9,-1.0
+greek_cup,Reach Final,Asteras Tripolis,4.8,4.2,-0.6
+greek_cup,Reach Final,Kifisia,0.0,0.0,0.0
+greek_cup,Reach Final,Larissa,0.0,0.0,0.0
+greek_cup,Reach Final,Marko,0.0,0.0,0.0
+greek_cup,Reach Final,Nestos Chrisoupolis,0.0,0.0,0.0
+greek_cup,Reach Final,Niki Volos,0.0,0.0,0.0
+greek_cup,Reach Final,OFI,0.0,0.0,0.0
+greek_cup,Reach Final,Panserraikos,0.0,0.0,0.0
+greek_cup,Reach Final,Volos NFC,0.0,0.0,0.0
+greek_cup,Winner,AEK Athens,31.5,31.3,-0.2
+greek_cup,Winner,Olympiakos Piraeus,31.1,32.1,1.0
+greek_cup,Winner,Panathinaikos,19.5,19.3,-0.2
+greek_cup,Winner,PAOK,8.5,8.1,-0.4
+greek_cup,Winner,Aris,5.8,6.2,0.4
+greek_cup,Winner,Atromitos,1.6,1.5,-0.1
+greek_cup,Winner,Kalamata,1.4,0.9,-0.5
+greek_cup,Winner,Asteras Tripolis,0.7,0.6,-0.1
+greek_cup,Winner,Kifisia,0.0,0.0,0.0
+greek_cup,Winner,Larissa,0.0,0.0,0.0
+greek_cup,Winner,Marko,0.0,0.0,0.0
+greek_cup,Winner,Nestos Chrisoupolis,0.0,0.0,0.0
+greek_cup,Winner,Niki Volos,0.0,0.0,0.0
+greek_cup,Winner,OFI,0.0,0.0,0.0
+greek_cup,Winner,Panserraikos,0.0,0.0,0.0
+greek_cup,Winner,Volos NFC,0.0,0.0,0.0

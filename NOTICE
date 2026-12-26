@@ -1,0 +1,24 @@
+soccer-model-gr
+Copyright 2026 mpournouzi
+
+The Apache License 2.0 in LICENSE applies to the source code in this repository
+(soccermodel/, tests/, tools/, .github/) and its documentation.
+
+It does not apply to the match data in data/. That data is not licensed for
+reuse: all rights reserved. Please ask before copying or redistributing it.
+
+Sources of the results in data/greece/results.csv:
+
+- Football data by 5DollarFootballAPI (https://5dollarfootballapi.com)
+- Wikipedia, season and cup pages for Greek football
+  (https://en.wikipedia.org), CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/). Scores were extracted and
+  converted to this file's format.
+- RSSF, Greece 2014 to 2025, by Karel Stokkermans and Christian Lindner
+  (https://www.rsssf.org/tablesg/grkchamp.html)
+- Hellenic Football Federation (https://www.epo.gr), Gamma Ethniki promotion
+  play-offs of 2021 and 2022
+- Own entries: matches since the 2023-24 season, and some older scores and dates
+
+Material from these sources stays under their own terms. The reservation above
+does not limit any rights those terms give you.

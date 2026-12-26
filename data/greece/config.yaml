@@ -1,0 +1,258 @@
+# Greece - everything the matchday run needs besides the CSV files.
+name: Greece
+season: 2026-27                 # results with this season label form the current tables
+
+results: results.csv
+initial_elo: initial_elo.csv
+
+# Map alternative spellings to the canonical team name (applied to every file).
+# Same club under another name in results.csv -> one rating history:
+aliases:
+  Panionios2: Panionios   # 2020: no licence, relegated twice for debts, restarted in Gamma - same club
+  Iraklis Thessaloniki: Iraklis 1908   # A.E.P. Iraklis 1908 dissolved 2019; club returned 2021 via Triglia's licence
+  AOX Kissamikos: Chania Poli          # Kissamikos -> Chania-Kissamikos (2017) -> Chania PAE (2019) -> A.S. Chania Poli (2026)
+                                       # (not the old A.O. Chania, `Chania`, 2013-17: a different club)
+# (A club starts from the initial_elo of whichever of its names appears first in results.csv.)
+
+elo:
+  lookup_step: 10               # Elo-diff resolution of the ClubElo goal-weight tables
+  expg_lookup_step: 5           # Elo-diff resolution of the expected-goals lookup
+  default_k: 30
+  # How the ClubElo goal weights turn an Elo edge into Poisson goal rates:
+  #   win_prob        Poisson P(win) = Elo expected score (counts draws twice)
+  #   expected_score  Poisson P(win) + P(draw)/2 = Elo expected score
+  lambda_match: expected_score
+  # Rating engine:
+  #   elo           plain Elo, K per tournament (below)
+  #   hierarchical  division level + club deviation with uncertainties (settings under `hierarchical`)
+  # The one in use sets the published odds; the shadow run prices with the other one, for comparison.
+  engine: hierarchical
+
+# Hierarchical rating (elo.engine: hierarchical; docs/PIPELINE.md). Values are Elo points, fitted
+# on all league and cup results before this season (tools/fit_hierarchical.py).
+hierarchical:
+  plain_top: true               # top division on the plain Elo update (Kalman drift there cost SL1 log loss)
+  away_summers: true            # a club back after seasons without a match: summer variance per season away
+  away_cap: true                #   ... but no more than a new club's (new_sd)
+  tiers: {SL1: 1, SL2: 2, FL: {2013-14: 2, 2019-20: 3}, GAMMA: {2013-14: 3, 2019-20: 4, 2021-22: 3}}
+                                # from that season on; FL (Football League) was the 2nd division, then the 3rd
+  params:
+    q_top: 0.0                  # in-season drift sd per match: top division (unused with plain_top) /
+    q_low: 22.2                 #   lower divisions
+    s_top: 0.0                  # summer sd: top (unused with plain_top) / lower divisions
+    s_low: 135.8
+    rho: 0.0                    # summer shrink toward the old division level
+    up: -3.0                    # promoted: + per division climbed
+    down: 98.3                  # relegated: - per division dropped
+    move: 106.7                 # extra sd on changing division
+    new: -57.8                  # new club: initial_elo + new, sd new_sd
+    new_sd: 204.5
+    init_sd: 232.5              # sd of every club in the first season
+    p_init: 17.6                # division level sd: new division / added each summer
+    p_summer: 0.6
+
+# HFA / draw rate / goals per game used to price fixtures (Elo updates are unaffected):
+#   history  all seasons equally
+#   shrink   this season blended with earlier seasons, which count as `prior_matches` matches
+prediction_params:
+  method: history
+  prior_matches: 300
+  # HFA from exponentially weighted matches (half-life in matches) instead of `method`, per league.
+  # SL1 home advantage fell from ~165 (2013-15) and ~100 (2015-20) to ~55 since 2020-21, so the
+  # all-history value overprices home sides. 960 = about four SL1 seasons.
+  # Not for SL2/Gamma: their HFA hasn't moved, and recency only added noise (docs/TESTS.md).
+  hfa_halflife: {SL1: 960}
+  # The same for goals per match. SL1 has had more goals since 2023-24 than before, so its all-time average
+  # priced over 2.5 too low. Not for SL2 and Gamma: no gain (docs/TESTS.md).
+  goals_halflife: {SL1: 480}
+  # Davidson scale per league (default 400): rating differences count 400/scale times as much in
+  # prices; HFA keeps the observed home/away win ratio, draws are calibrated at the same scale.
+  # Ratings are trained on 400 but price better steeper in SL1. SL2's 300 has helped since 2024-25 and
+  # hurt in 2021-22 and 2023-24; it is kept by choice. Refitting each season was worse than fixed values: review once a season
+  # with `python tools/backtest.py greece scale` (docs/TESTS.md).
+  # Gamma changes hands every summer (relegated, promoted and new clubs), so its rating gaps mean little
+  # in autumn and a lot by spring: its scale runs from `start` (a side's first match) to `end` (its last).
+  # The same ramp gained nothing in SL1 and SL2.
+  # All matches still to play use today's point on the ramp: ratings don't get more reliable by waiting.
+  scale: {SL1: 350, SL2: 300, GAMMA: {start: 540, end: 270}}
+  # HFA fitted together with the rating gaps instead of from the home/away win ratio, which reads low when many
+  # matches are uneven (Gamma). Worse in SL1 and SL2.
+  hfa_fitted: [GAMMA]
+  # league_rate  Davidson draw parameter = league draw rate
+  # calibrated   fitted per league so the average predicted draw rate over the league's
+  #              real matchups equals the observed rate
+  draw_model: calibrated
+
+# Expected total goals (over/under 2.5, goal difference in the simulations):
+#   tilts    goals per game x home tilt x away tilt
+#   fitted   also rises with the rating gap, tilts count in part; refitted per league and for the cup on every run
+total_goals:
+  method: fitted
+  tilt_update: 0.04             # weight of a club's latest match in its tilt (tilts method: 0.02)
+
+# Attack/defence goals model, blended into the 1X2 prices of the listed leagues (docs/PIPELINE.md). ratings / goals:
+# exponents of the two sets of probabilities for the next matchday; the goals model's halves every `fade` days
+# further ahead. Fitted with `python tools/backtest.py greece goals`. SL1: no clear gain. SL2: weights
+# fitted on earlier seasons made it worse.
+goals_model:
+  half_life: 100                # days: a match counts half as much 100 days later
+  prior: 3                      # pull of a club towards its division's average
+  blend:
+    GAMMA: {ratings: 0.45, goals: 0.70, fade: 28}
+
+# tools/backtest.py: first season scored, and the stakes proxy per league: SL1 by its
+# play-off phase, SL2/Gamma by the live (group) table.
+backtest:
+  from_season: 2019-20
+  stakes: {split: [SL1], zones: [SL2, GAMMA]}
+  fit_cups: [CUP QUAL, CUP, CUP LP, CUP PO, CUP QF, CUP SF]   # tools/fit_hierarchical.py (no neutral finals)
+
+# Cup pricing parameters:
+#   host_league  home advantage of the home club's own league (clubs below Gamma: Gamma's); one draw rate and
+#                goals/game for the whole cup, from its past matches; `scale` as in prediction_params.scale
+#   first_round  raw values from the first remaining round's label
+# A cup's `predict:` values override either. Rounds aren't told apart: once ratings are allowed for, early and
+# late rounds don't differ (docs/TESTS.md, `python tools/backtest.py greece cup`).
+cup_params:
+  method: host_league
+  scale: 350
+
+# Cup shoot-outs: coin = 50/50, skill = per-team conversion rates from penalties.csv
+penalties:
+  method: skill
+  file: penalties.csv
+  prior_kicks: 70               # shrinkage for teams with scored/missed but no `skill` value
+  default_skill: 0.72           # teams not in the file
+
+# Elo update settings per tournament label used in results.csv.
+# hfa: auto  -> 400*log10(home wins / away wins) over all history, recomputed every run.
+# A number fixes it (0 for neutral venues).
+# season_boost: {k_mult, share} -> K x k_mult for each club's first `share` of its season in that
+#   league, then plain K. Not used: it improved league log loss but didn't place
+#   the divisions any better against each other (docs/TESTS.md).
+tournaments:
+  SL1:      {k: 30, hfa: auto}
+  SL2:      {k: 30, hfa: auto}
+  FL:       {k: 30, hfa: auto}  # Football League (2nd tier until 2020-21)
+  GAMMA:    {k: 30, hfa: auto}
+  SL1/SL2:  {k: 30, hfa: 70.4}  # promotion/relegation play-offs: too few matches
+  CUP QUAL: {k: 20, hfa: auto}  # qualifying rounds, lower-division clubs hosting (raw ratio is negative)
+  CUP:      {k: 20, hfa: auto}  # all early rounds until 2024-25 (incl. two-legged R16)
+  CUP LP:   {k: 20, hfa: auto}  # league phase (from 2025-26)
+  CUP PO:   {k: 30, hfa: 88.7}  # too few matches for auto
+  CUP QF:   {k: 30, hfa: auto}
+  CUP SF:   {k: 30, hfa: auto}
+  CUP F:    {k: 40, hfa: 0}     # neutral venue
+  SC:       {k: 30, hfa: 0}     # Super Cup, neutral venue
+
+margins:
+  three_way: 1.08               # 1X2
+  two_way: 1.08                 # over/under 2.5
+  outright: 1.08                # yes/no outright markets
+
+simulation:
+  n_sims: 20000
+  # Each simulated season moves every club's rating by a random error for that season: sd for a whole season,
+  # shrinking with the square root of the share left. Without it the simulations are far too confident.
+  rating_error: {SL1: 80, SL2: 140, GAMMA: 160}
+  cup_rating_error: true        # the same errors in the cup simulations, from each club's league
+  seed: 2026                    # fixed seed = reproducible output; remove for fresh randomness
+
+# League fixtures: enter scores straight into the hg/ag columns. Prediction parameters
+# (hfa, draw_rate, total_goals) are computed from the league's history unless overridden
+# under `predict:`.
+# Markets: [first, last] finishing positions; negative numbers count from the bottom.
+# adjustments: points deductions (negative) or bonuses.
+# ineligible: market -> clubs that can't win it (B teams and promotion); the place passes to the next club.
+# phases: after the fixture list the table splits by position into groups that play another
+#   round robin (rounds: 2 double, 1 single). carry: full / half_up / half_down / half / none
+#   = what happens to the regular-season points. Once a phase's fixtures are known, add them
+#   to the fixtures file with its name in a `phase` column; until then they are generated. Add all of a
+#   phase's fixtures at once: only the listed ones are simulated.
+#   A dict keyed by group size picks the phases per group (Gamma Ethniki).
+# final_groups: round robin between the teams finishing `position` in the listed groups. Its fixtures go in the
+#   fixtures file too, with its name (North, South) as `phase` and `group` left empty.
+# stakes: sides with nothing left to play for (every outright market of theirs at most `decided` or at
+#   least 1 - `decided` in the simulations, after `from` of their season) are priced `shift` Elo
+#   lower in their remaining matches; prices only, ratings are untouched. Backtest: ~70-100 Elo late
+#   in the season in SL2/Gamma (docs/TESTS.md); SL1 (play-off phase only) has ~10 settled-side
+#   matches a season, too few to measure (72 +/- 63 Elo, worse out of sample), so off.
+# tiebreak: criteria after points, in order (then random). Head-to-head criteria (h2h_pts,
+#   h2h_gd, h2h_gf) form a mini-table of all teams level on points; a phase's head-to-heads include
+#   the regular-season meetings. Also: GD, GF, W, away_GF, away_W, regular_pos (phases only).
+leagues:
+  sl1:
+    name: Super League 1
+    tournament: SL1
+    fixtures: fixtures/sl1_2026-27.csv
+    adjustments: {Volos NFC: -3}
+    tiebreak: &sl_tiebreak [h2h_pts, h2h_gd, GD, GF, W, away_GF, away_W]
+    phases:   # tiebreak: head-to-head over the whole season, then regular-season position
+      - {name: Championship, positions: [1, 4], rounds: 2, carry: full, tiebreak: &po_tiebreak [h2h_pts, h2h_gd, regular_pos]}
+      - {name: Europe, positions: [5, 8], rounds: 2, carry: half_up, tiebreak: *po_tiebreak}
+      - {name: Relegation, positions: [9, 14], rounds: 2, carry: full, tiebreak: *po_tiebreak}
+    regular_markets:          # table after the 26 rounds, before the split
+      Winner: [1, 1]
+      Top 4: [1, 4]           # championship play-offs
+      Top 8: [1, 8]           # avoid the relegation play-outs
+      Bottom 6: [-6, -1]
+    markets:
+      Winner: [1, 1]
+      Top 2: [1, 2]
+      Top 4: [1, 4]
+      5th: [5, 5]
+      Relegation: [-2, -1]
+  sl2:
+    name: Super League 2
+    tournament: SL2
+    fixtures: fixtures/sl2_2026-27.csv
+    adjustments: {Panserraikos: -4}
+    tiebreak: [h2h_pts, h2h_gd, GD, GF]     # then a play-off on neutral ground where it matters, or a draw (random here)
+    stakes: &stakes {shift: 70, decided: 0.01, from: 0.6}
+    markets:
+      Winner: [1, 1]
+      Promotion: [1, 2]
+      Relegation: [-4, -1]
+    ineligible: {Promotion: [Olympiakos Piraeus II, PAOK II, Asteras Tripolis II]}   # B teams can be relegated
+  gamma:
+    name: Gamma Ethniki
+    tournament: GAMMA
+    fixtures: fixtures/gamma_2026-27.csv    # `group` column: one table per group
+    tiebreak: &g_tiebreak [h2h_pts, h2h_gd]           # the published rules stop here (then random)
+    stakes: *stakes
+    phases:                                 # points carried in full, single round robin
+      12:
+        - {name: Promotion, positions: [1, 6], rounds: 1, carry: full, tiebreak: *g_tiebreak}
+        - {name: Relegation, positions: [7, 12], rounds: 1, carry: full, tiebreak: *g_tiebreak}
+      default:                              # 10- and 11-team groups
+        - {name: Promotion, positions: [1, 5], rounds: 1, carry: full, tiebreak: *g_tiebreak}
+        - {name: Relegation, positions: [6, -1], rounds: 1, carry: full, tiebreak: *g_tiebreak}
+    markets:
+      Group winner: [1, 1]
+      Relegation: [-3, -1]
+    final_groups:                           # group winners, North and South; top 2 promoted. Rules as in 2025-26
+      - {name: North, groups: [1, 2, 3, 4, 5], position: 1, rounds: 2, tiebreak: &final_tiebreak [h2h_pts, h2h_gd, GD, GF], markets: {Promoted: [1, 2]}}
+      - {name: South, groups: [6, 7, 8, 9, 10], position: 1, rounds: 2, tiebreak: *final_tiebreak, markets: {Promoted: [1, 2]}}
+
+# Cups: a league phase (optional) and the knockout rounds from the current one to the final.
+# Knockout `ties` pair league-phase positions or earlier winners (W:<round>-<tie>), home side
+# first. Ties typed into the draw file (round, tie) take precedence over the template.
+# extra_time: false -> a level tie goes straight to penalties.
+cups:
+  greek_cup:
+    name: Greek Cup
+    results_prefix: CUP           # tournament labels belonging to this cup
+    draw: cups/greek_cup_2026-27.csv
+    league_phase:
+      round: LP
+      tournament: CUP LP
+      tiebreak: [GD, GF, away_GF, W, away_W]   # then previous-season ranking (random here)
+      markets: {Winner: [1, 1], Top 4: [1, 4], Top 12: [1, 12], Out: [13, 16]}   # league-phase positions
+    rounds:
+      - {name: PO, tournament: CUP PO, legs: 1, extra_time: false,
+         ties: [[5, 12], [6, 11], [7, 10], [8, 9]]}
+      - {name: QF, tournament: CUP QF, legs: 1, extra_time: false,
+         ties: [[4, 'W:PO-1'], [3, 'W:PO-2'], [2, 'W:PO-3'], [1, 'W:PO-4']]}   # official numbering; LP top 4 host
+      - {name: SF, tournament: CUP SF, legs: 2,     # no away goals; extra time + penalties
+         ties: [['W:QF-1', 'W:QF-4'], ['W:QF-2', 'W:QF-3']]}   # QF4/QF3 winners (1st/2nd seeds' side) host the 2nd leg
+      - {name: Final, tournament: CUP F, legs: 1, neutral: true, ties: [['W:SF-1', 'W:SF-2']]}
