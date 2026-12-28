@@ -10,6 +10,7 @@ The hierarchical engine's settings come from the config, so its earlier seasons 
     python tools/backtest.py greece cup         # cup prices: home club's league v values per round
     python tools/backtest.py greece goals       # attack/defence goals model blended into the 1X2 prices
     python tools/backtest.py greece odds        # prices corrected by earlier closing odds (needs the odds file)
+    python tools/backtest.py greece draws       # draws that depend on how even the match is
 
 The country is a folder under data/ or a path to one. Every match is priced only with what was known
 before it: ratings are pre-match by construction, HFA and draw rates come from earlier matches of the
@@ -330,6 +331,52 @@ def odds_section(steps=(0.1, 0.2, 0.3, 0.4, 0.5)):
     has = test & np.isfinite(gap)
     book = log_loss(d['mk1'].values, d['mkX'].values, d['mk2'].values, y)
     print(f"   closing odds themselves: {pct(book[has], d['loss'].values[has])}")
+
+
+def _fit_draws(p, y) -> np.ndarray:
+    """(level, slope) of the draw rule (soccermodel/odds_shadow.py, at full weight) that fit these matches best."""
+    from soccermodel.odds_shadow import draw_ruled
+    return minimize(lambda x: log_loss(*draw_ruled(*p, *x), y).sum(), [0.0, 0.0], method='Nelder-Mead').x
+
+
+def draws_section(weights_tried=(0.25, 0.5, 0.75, 1.0)):
+    """The draw rule per league, level and slope refitted before each season on earlier ones."""
+    global FROM_SEASON
+    from soccermodel.odds_shadow import attach_odds, club_states, draw_ruled, load_odds, tilted
+    oc = cfg.get('odds_shadow') or {}
+    scored, FROM_SEASON = FROM_SEASON, min(results['season'])        # earlier seasons only for fitting
+    prices = live_prices()
+    FROM_SEASON = scored
+    for t in LEAGUES:
+        d = prices[prices['tournament'] == t].sort_values('date', kind='stable').reset_index(drop=True)
+        p, y, season = np.stack(davidson(d['diff'].values, d['nu'].values)), d['outcome'].values, d['season'].values
+        seasons = [s for s in sorted(set(season)) if s >= FROM_SEASON and (season < s).sum() >= 300]
+        fits = {s: _fit_draws(p[:, season < s], y[season < s]) for s in seasons}
+        test, base = np.isin(season, seasons), d['loss'].values
+        now = _fit_draws(p, y)
+        print(f"{t}: {test.sum()} matches scored; slope per season {' '.join(f'{fits[s][1]:.2f}' for s in seasons)}, "
+              f"now level {now[0]:.2f} slope {now[1]:.3f}")
+        ruled = {}
+        for w in weights_tried:
+            q = p.copy()
+            for s in seasons:
+                i = season == s
+                q[:, i] = draw_ruled(*p[:, i], *fits[s], w)
+            ruled[w], loss = q, log_loss(*q, y)
+            by = ', '.join(f"{s} {100 * (loss[season == s].mean() / base[season == s].mean() - 1):+.1f}" for s in seasons)
+            print(f"   weight {w}: {pct(loss[test], base[test])} | {by}")
+        path = cfg['dir'] / oc.get('file', '-')
+        if oc.get('draw') and t == cfg['leagues'][oc['league']]['tournament'] and path.exists():
+            m = attach_odds(d, load_odds(path, {**cfg['aliases'], **(oc.get('names') or {})}))
+            gap = np.log(m['mk1'] / m['mk2']).values - d['diff'].values * np.log(10) / 400
+            f, _, _ = club_states(d['date'], d['home'], d['away'], gap, float(oc['k']), int(oc['max_age_days']))
+            w = float(oc['draw']['weight'])
+            for name, q in (('config tilt by past closing odds alone', p), (f'the same with the draw rule at weight {w}', ruled.get(w, p))):
+                print(f"   {name}: {pct(log_loss(*tilted(*q, float(oc['tilt']) * f), y)[test], base[test])}")
+        bins = pd.qcut(d.loc[test, 'diff'].abs(), 5, labels=['most even', '2', '3', '4', 'most one-sided'])
+        table = pd.DataFrame({'live': p[1][test], 'weight 0.5': ruled[0.5][1][test], 'real': (y == 1)[test]}).groupby(bins.values, observed=True).mean()
+        print('   draw rate by fifth of |rating gap|:  ' + '  '.join(
+            f"{k} {r['live']:.3f} -> {r['weight 0.5']:.3f} (real {r['real']:.3f})" for k, r in table.iterrows()))
 
 
 def _cup_split(past, past_hfa, te, labels):
@@ -757,7 +804,7 @@ if __name__ == '__main__':
     np.seterr(divide='ignore', invalid='ignore')   # shares are 0 before a tournament's first matches
     args = [a for a in sys.argv[1:]]
     sections = {'scale': scale_section, 'hfa': hfa_section, 'totals': totals_section, 'simulation': simulation_section,
-                'goals': goals_section, 'cup': cup_section, 'odds': odds_section,
+                'goals': goals_section, 'cup': cup_section, 'odds': odds_section, 'draws': draws_section,
                 'stakes': lambda: stakes_section(elo_history())}
     if len(args) != 2 or args[1] not in sections:
         sys.exit(__doc__)

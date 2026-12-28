@@ -118,11 +118,14 @@ cup_params:
   scale: 350
 
 # Comparison run (`python -m soccermodel odds-shadow greece --download`): live SL1 prices corrected by what closing odds
-# said about each club in its earlier matches. Published odds are unaffected. See soccermodel/odds_shadow.py.
+# said about each club in its earlier matches, and by a draw rule. Published odds are unaffected. See soccermodel/odds_shadow.py.
 odds_shadow:
   league: sl1
   k: 0.3                        # step of the club states (0.1-0.5 all help; same value as the Japanese model)
   tilt: 0.8                     # share of the state difference that goes into the price; `python tools/backtest.py greece odds`
+  # Draw rule, scored separately and together with the correction above: the draw's relative weight x
+  # exp(weight x (level - slope x rating gap incl. HFA / 100)). `python tools/backtest.py greece draws`; SL2 and Gamma: no gain.
+  draw: {level: 0.32, slope: 0.155, weight: 0.5}
   max_age_days: 365             # a club without odds for longer starts again from 0
   file: odds/SL1.csv            # fetched by --download
   url: https://football-data.co.uk/mmz4281/{season}/G1.csv

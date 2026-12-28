@@ -7,13 +7,22 @@ is used, and the published outputs are not touched.
     club state            = Elo on those gaps: after each match both clubs move by k x (gap - expected gap)
     shadow price          = live price moved by tilt x (state home - state away), on the logit
 
+Two more prices are compared with the live one (without the config's `draw:` block, only the shadow price):
+
+    draw price            = live price with the draw's relative weight x exp(weight x (level - slope x |gap| / 100)),
+                            gap = the live price's own rating gap, home advantage included: more draws in even
+                            matches, fewer in one-sided ones
+    both                  = the draw price, then the shadow's move
+
 The model logit of a played match is its pre-match rating gap with today's scale and home advantage of its league.
-The states are rebuilt from the odds file on every run. Backtest and tilt: `python tools/backtest.py greece odds`.
+The states are rebuilt from the odds file on every run. Backtests: `python tools/backtest.py greece odds` (tilt)
+and `python tools/backtest.py greece draws` (level and slope).
 
 Config (`odds_shadow:` in the country's config.yaml):
     league: sl1            league key to shadow-price; its own matches move the states
     k: 0.3                 step of the states
     tilt: 0.8              how much of the state difference goes into the price
+    draw: {level, slope, weight}   the draw rule; weight 0.5 = half of the fitted correction
     max_age_days: 365      a club without odds for longer than this starts again from 0
     file: odds/SL1.csv     closing odds, under the country folder: season,date,home,away,odds1,oddsX,odds2 (names as in the source)
     url, first_season      football-data.co.uk season file ({season} = 2627 for 2026-27) and the first season to fetch
@@ -22,10 +31,10 @@ Config (`odds_shadow:` in the country's config.yaml):
 
 Everything goes to output/<country>/odds_shadow/:
   README.md   summary: score so far, club states, largest price changes
-  prices.csv  every unplayed fixture: live v shadow probabilities and odds, club states
+  prices.csv  every unplayed fixture: probabilities and odds of every price, club states
   states.csv  every club's state (logit; 0.1 is about 17 Elo points) and its last match with odds
-  log.csv     the last live and shadow price from before the day of each match, kept across runs
-  score.csv   1X2 log loss of live, shadow and the closing odds on the logged matches
+  log.csv     the last prices from before the day of each match, kept across runs
+  score.csv   1X2 log loss of each correction against the live price on the logged matches
 """
 
 import io
@@ -46,6 +55,7 @@ from .shadow import KEY, PROBS, _read, _table, competition_of, score, update_log
 
 ODDS = ['odds1', 'oddsX', 'odds2']
 MARKET = ['mk1', 'mkX', 'mk2']
+NAMES = {'shadow': 'past closing odds', 'draw': 'draw rule', 'both': 'both'}
 OVERROUND = (1.0, 1.15)             # a real 1X2 line; outside = broken quote, ignored
 
 
@@ -135,6 +145,23 @@ def tilted(p1, px, p2, shift):
     return a / total, px / total, b / total
 
 
+def draw_ruled(p1, px, p2, level: float, slope: float, weight: float = 1.0):
+    """Draws by how even the match is (module docstring); the home and away wins keep their ratio."""
+    gap = np.abs(400 * np.log10(p1 / p2))
+    draw = px * np.exp(weight * (level - slope * gap / 100))
+    total = p1 + draw + p2
+    return p1 / total, draw / total, p2 / total
+
+
+def corrected(live, shift, draw: dict = None) -> dict:
+    """{side: (prob1, probX, prob2)} of the live price and its corrections."""
+    out = {'live': tuple(live), 'shadow': tilted(*live, shift)}
+    if draw:
+        out['draw'] = draw_ruled(*live, **draw)
+        out['both'] = tilted(*out['draw'], shift)
+    return out
+
+
 def model_logit(cfg: dict, results: pd.DataFrame, league: str) -> pd.DataFrame:
     """The league's played matches in date order with the live model's ln(prob1 / prob2), at today's scale and HFA."""
     lg = cfg['leagues'][league]
@@ -158,8 +185,22 @@ def model_logit(cfg: dict, results: pd.DataFrame, league: str) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- run
-def market_loss(log: pd.DataFrame, results: pd.DataFrame, odds: pd.DataFrame) -> dict:
-    """Live, shadow and closing-odds log loss on the logged matches that have a result and odds."""
+def side_scores(log: pd.DataFrame, results: pd.DataFrame, sides: list) -> pd.DataFrame:
+    """Each correction's log loss against the live price, on the logged matches that have a result (one competition)."""
+    out = []
+    for side in sides:
+        cols = [f'{p}_{side}' for p in PROBS]
+        g = log.dropna(subset=cols)
+        g = g[KEY + ['last_run'] + [f'{p}_live' for p in PROBS]].join(g[cols].set_axis([f'{p}_shadow' for p in PROBS], axis=1))
+        s = score(g, results)
+        s = s[s['competition'] != 'all'].drop(columns='competition').rename(columns={'shadow': 'corrected'})
+        out.append(s.assign(correction=NAMES[side])[['correction'] + list(s.columns)])
+    return pd.concat(out, ignore_index=True)
+
+
+def market_loss(log: pd.DataFrame, results: pd.DataFrame, odds: pd.DataFrame, sides=('live', 'shadow')) -> dict:
+    """Log loss of every price and of the closing odds on the logged matches that have a result, every price and odds."""
+    log = log.dropna(subset=[f'{p}_{side}' for side in sides for p in PROBS]) if len(log) else log
     found = match_results(log.assign(date=pd.to_datetime(log['date'])), results, max_days=45) if len(log) else {}
     m = log.loc[list(found)].reset_index(drop=True)
     r = results.loc[list(found.values())].reset_index(drop=True)
@@ -169,8 +210,8 @@ def market_loss(log: pd.DataFrame, results: pd.DataFrame, odds: pd.DataFrame) ->
         return {}
     o = np.where(m['hg_90'] > m['ag_90'], 0, np.where(m['hg_90'] < m['ag_90'], 2, 1))
     loss = lambda cols: round(float(-np.log(np.clip(m[cols].to_numpy(float)[np.arange(len(m)), o], 1e-12, None)).mean()), 5)
-    return {'matches with odds': len(m), 'live': loss([f'{p}_live' for p in PROBS]),
-            'shadow': loss([f'{p}_shadow' for p in PROBS]), 'closing odds': loss(MARKET)}
+    return {'matches with odds': len(m), **{NAMES.get(side, side): loss([f'{p}_{side}' for p in PROBS]) for side in sides},
+            'closing odds': loss(MARKET)}
 
 
 def odds_shadow(country_dir: Path, live_dir: Path, fetch: bool = False, log=print) -> Path:
@@ -205,11 +246,15 @@ def odds_shadow(country_dir: Path, live_dir: Path, fetch: bool = False, log=prin
     lp = [live[c].to_numpy(float) for c in PROBS]
     sh, sa = live['home'].map(state).fillna(0.0), live['away'].map(state).fillna(0.0)
     prices = live[['date', 'home', 'away']].assign(competition=league)[KEY]
-    for c, before, after in zip(PROBS, lp, tilted(*lp, float(oc['tilt']) * (sh - sa).to_numpy())):
-        prices[f'{c}_live'], prices[f'{c}_shadow'] = before, np.round(after, 4)
+    versions = corrected(lp, float(oc['tilt']) * (sh - sa).to_numpy(), oc.get('draw'))
+    sides = [s for s in versions if s != 'live']
+    for i, c in enumerate(PROBS):
+        for side, p in versions.items():
+            prices[f'{c}_{side}'] = np.round(p[i], 4)
     for c, o in zip(PROBS, ODDS):
         prices[f'{o}_live'] = live[o]
-        prices[f'{o}_shadow'] = odds_mod.price(prices[f'{c}_shadow'], 3, cfg['margins']['three_way'])
+        for side in sides:
+            prices[f'{o}_{side}'] = odds_mod.price(prices[f'{c}_{side}'], 3, cfg['margins']['three_way'])
     prices['prob1_diff'] = (prices['prob1_shadow'] - prices['prob1_live']).round(4)
     prices['state_home'], prices['state_away'] = sh.round(3), sa.round(3)
 
@@ -221,11 +266,10 @@ def odds_shadow(country_dir: Path, live_dir: Path, fetch: bool = False, log=prin
     out = live_dir / 'odds_shadow'
     out.mkdir(parents=True, exist_ok=True)
     run = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')
-    logged = update_log(_read(out / 'log.csv'), prices, run)
+    logged = update_log(_read(out / 'log.csv'), prices, run, versions)
     own = results.assign(competition=competition_of(cfg, results))
-    scores = score(logged, own[own['season'] == cfg['season']])
-    scores = scores[scores['competition'] != 'all'].reset_index(drop=True)          # one competition only
-    against = market_loss(logged, own[(own['competition'] == league) & (own['season'] == cfg['season'])], odds)
+    scores = side_scores(logged, own[own['season'] == cfg['season']], sides)
+    against = market_loss(logged, own[(own['competition'] == league) & (own['season'] == cfg['season'])], odds, versions)
 
     prices.to_csv(out / 'prices.csv', index=False)
     states.to_csv(out / 'states.csv', index=False)
@@ -236,18 +280,29 @@ def odds_shadow(country_dir: Path, live_dir: Path, fetch: bool = False, log=prin
     big = prices.reindex(prices['prob1_diff'].abs().sort_values(ascending=False).index).head(10)
     big = big[KEY[1:] + ['odds1_live', 'oddsX_live', 'odds2_live', 'odds1_shadow', 'oddsX_shadow', 'odds2_shadow', 'prob1_diff']]
     n = int(h['mk1'].notna().sum())
+    dc, draws = oc.get('draw'), ''
+    if dc:
+        d = prices.assign(change=prices['probX_draw'] - prices['probX_live']).sort_values('change', ascending=False, kind='stable')
+        d = d.iloc[sorted({*range(len(d))[:4], *range(len(d))[-4:]})]
+        d['change'] = d['change'].round(4)
+        draws = (f"\n## Draw rule\n\nIn past seasons the live price gave too few draws in even matches and too many in one-sided ones. This correction "
+                 f"raises the draw in even matches and lowers it in one-sided ones (level {dc['level']}, slope {dc['slope']}, "
+                 f"weight {dc['weight']}). The largest changes each way:\n\n"
+                 f"{_table(d[KEY[1:] + ['probX_live', 'probX_draw', 'change', 'oddsX_live', 'oddsX_draw']])}")
     text = (f"# Comparison: live prices v live prices corrected by past closing odds\n\n"
-            f"{cfg['leagues'][league]['name']} only. \"Shadow\" moves each live price towards what bookmakers' closing odds said about "
-            f"the two clubs in their earlier matches. It doesn't affect the published odds. Run {run} UTC.\n\n"
+            f"{cfg['leagues'][league]['name']} only. \"Shadow\" (correction \"{NAMES['shadow']}\") moves each live price towards what bookmakers' closing odds said about "
+            f"the two clubs in their earlier matches. "
+            + ("A draw rule is compared as well, alone and together with it. " if dc else '')
+            + f"The published odds aren't affected. Run {run} UTC.\n\n"
             f"Club states from {n:,} matches with closing odds, the latest on {h.loc[h['mk1'].notna(), 'date'].max():%Y-%m-%d} "
             f"(step {oc['k']}, tilt {oc['tilt']}).\n\n"
             f"## Score so far\n\nThe last price from before the day of each match, 1X2 log loss on the 90-minute result: lower is "
-            f"better, a negative change means the shadow was better. A change smaller than twice its standard error (se) could be "
+            f"better, a negative change means the correction was better than the live price. A change smaller than twice its standard error (se) could be "
             f"chance.\n\n{_table(scores) if len(scores) else 'No logged match has been played yet.' + chr(10)}\n"
             + (f"Against the closing odds:\n\n{_table(pd.DataFrame([against]))}\n" if against else '')
             + f"## Club states\n\nPositive: the market has recently rated the club above the model. `elo_points` is the same in "
             f"Elo points.\n\n{_table(states[states['team'].isin(playing)])}\n"
-            f"## Largest price changes, unplayed fixtures\n\n{_table(big)}")
+            f"## Largest price changes from past closing odds, unplayed fixtures\n\n{_table(big)}{draws}")
     (out / 'README.md').write_text(text, encoding='utf-8', newline='\n')
     log(f"Odds shadow ({league}): {len(prices)} fixtures priced, {int(scores['matches'].iloc[0]) if len(scores) else 0} "
         f"logged matches scored -> {out}")

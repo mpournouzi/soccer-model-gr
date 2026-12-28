@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from soccermodel.odds_shadow import attach_odds, club_states, download, load_odds, market_loss, parse_season, tilted
+from soccermodel.odds_shadow import attach_odds, club_states, corrected, download, draw_ruled, load_odds, market_loss, parse_season, side_scores, tilted
 
 COLUMNS = [['AvgCH', 'AvgCD', 'AvgCA'], ['PSCH', 'PSCD', 'PSCA']]
 OC = {'first_season': '2025-26', 'url': 'x/{season}/G1.csv', 'columns': COLUMNS}
@@ -31,6 +31,36 @@ def test_tilt_moves_the_logit_and_keeps_a_distribution():
     assert sum(p) == pytest.approx(1)
     assert np.log(p[0] / p[2]) == pytest.approx(np.log(0.5 / 0.2) + 0.4)
     assert tilted(0.5, 0.3, 0.2, 0.0) == pytest.approx((0.5, 0.3, 0.2))
+
+
+def test_draw_rule_depends_on_evenness_and_keeps_the_win_ratio():
+    even, uneven = draw_ruled(0.36, 0.29, 0.35, 0.3, 0.15), draw_ruled(0.80, 0.15, 0.05, 0.3, 0.15)
+    assert even[1] > 0.29 and uneven[1] < 0.15
+    assert sum(even) == pytest.approx(1) and uneven[0] / uneven[2] == pytest.approx(16)
+    assert draw_ruled(0.05, 0.15, 0.80, 0.3, 0.15) == pytest.approx(uneven[::-1])            # the same for home and away
+    assert draw_ruled(0.5, 0.3, 0.2, 0.3, 0.15, weight=0) == pytest.approx((0.5, 0.3, 0.2))
+
+
+def test_corrections_apart_and_together():
+    live, rule = (0.5, 0.3, 0.2), {'level': 0.3, 'slope': 0.15, 'weight': 0.5}
+    c = corrected(live, 0.4, rule)
+    assert list(c) == ['live', 'shadow', 'draw', 'both'] and c['live'] == live
+    assert c['both'] == pytest.approx(tilted(*draw_ruled(*live, **rule), 0.4))
+    assert corrected(live, 0.0, rule)['both'] == pytest.approx(c['draw'])
+    assert list(corrected(live, 0.4)) == ['live', 'shadow']
+
+
+def test_every_correction_is_scored_on_its_own_prices():
+    row = {'competition': 'sl1', 'home': 'A', 'away': 'B', 'last_run': '2027-01-08 09:00'}
+    for side, p in {'live': (.4, .3, .3), 'shadow': (.5, .3, .2), 'draw': (.35, .4, .25)}.items():
+        row.update(zip([f'prob1_{side}', f'probX_{side}', f'prob2_{side}'], p))
+    log = pd.DataFrame([{**row, 'date': '2027-01-09'}, {**row, 'date': '2027-01-10', 'home': 'C', 'away': 'D', 'prob1_draw': np.nan}])
+    res = pd.DataFrame({'competition': 'sl1', 'date': pd.to_datetime(['2027-01-09', '2027-01-10']), 'home': ['A', 'C'], 'away': ['B', 'D'],
+                        'hg_90': [2, 1], 'ag_90': [0, 0]})
+    s = side_scores(log, res, ['shadow', 'draw']).set_index('correction')
+    assert s['matches'].tolist() == [2, 1]                       # a row logged before the draw rule existed only counts for the other
+    assert s['live'].tolist() == pytest.approx([-np.log(.4)] * 2, abs=1e-5)
+    assert s['corrected'].tolist() == pytest.approx([-np.log(.5), -np.log(.35)], abs=1e-5)
 
 
 def test_season_file_uses_the_first_closing_columns_there_are():
@@ -76,6 +106,6 @@ def test_market_loss_scores_only_predictions_from_before_the_match():
     odds = pd.DataFrame({'date': pd.to_datetime(['2027-01-09']), 'home': ['A'], 'away': ['B'], 'mk1': [.6], 'mkX': [.25], 'mk2': [.15]})
     s = market_loss(log, res, odds)
     assert s['matches with odds'] == 1
-    assert (s['live'], s['shadow'], s['closing odds']) == pytest.approx(tuple(-np.log([.4, .5, .6])), abs=1e-5)
+    assert (s['live'], s['past closing odds'], s['closing odds']) == pytest.approx(tuple(-np.log([.4, .5, .6])), abs=1e-5)
     assert market_loss(log, res.assign(date=pd.Timestamp('2027-01-08')), odds) == {}
     assert market_loss(log.iloc[:0], res, odds) == {}

@@ -426,9 +426,11 @@ comments in the config say what they do, and [TESTS.md](TESTS.md) why they are o
 **The comparison run.** After each update, the same matches are also priced with plain Elo ratings. The two are compared in
 [output/greece/shadow](../output/greece/shadow/README.md), using forecasts saved before the day of each match. It doesn't affect the published odds.
 
-**The comparison with past odds.** SL1 matches are also priced a third way: the published price is moved towards what bookmakers'
-closing odds said about the two clubs in their *earlier* matches (`odds_shadow` in the config). It doesn't affect the published odds,
-and neither the odds nor this comparison are part of the public repository. [TESTS.md](TESTS.md#match-odds) has the backtest.
+**The comparison with past odds and a draw rule.** SL1 matches are also priced with two corrections, each alone and both together.
+The first moves the published price towards what bookmakers' closing odds said about the two clubs in their *earlier* matches. The
+second raises the draw in even matches and lowers it in one-sided ones. Both are set under `odds_shadow` in the config. They don't
+affect the published odds, and neither the odds nor this comparison are part of the public repository.
+[TESTS.md](TESTS.md#match-odds) has the backtests.
 
 ## Known limits
 

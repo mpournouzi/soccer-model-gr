@@ -88,12 +88,12 @@ def division_means(ratings: pd.DataFrame, live_dir: Path, cfg) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=['league', 'clubs', 'elo_live', 'elo_shadow', 'diff'])
 
 
-def update_log(log: pd.DataFrame, prices: pd.DataFrame, run: str) -> pd.DataFrame:
+def update_log(log: pd.DataFrame, prices: pd.DataFrame, run: str, sides=('live', 'shadow')) -> pd.DataFrame:
     """
     Keep each fixture's latest prediction from before its match day (kick-off times aren't known). run: date and
-    time of this run; a fixture dated that day or earlier keeps the prediction it has.
+    time of this run; a fixture dated that day or earlier keeps the prediction it has. sides: the price columns to keep.
     """
-    new = prices[KEY + [f'{p}_live' for p in PROBS] + [f'{p}_shadow' for p in PROBS]].assign(last_run=run)
+    new = prices[KEY + [f'{p}_{side}' for side in sides for p in PROBS]].assign(last_run=run)
     new = new[new['date'].astype(str) > run[:10]]
     if not log.empty:
         log = log[log['date'].astype(str) > log['last_run'].str[:10]]
