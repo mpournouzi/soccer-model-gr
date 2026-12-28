@@ -426,6 +426,10 @@ comments in the config say what they do, and [TESTS.md](TESTS.md) why they are o
 **The comparison run.** After each update, the same matches are also priced with plain Elo ratings. The two are compared in
 [output/greece/shadow](../output/greece/shadow/README.md), using forecasts saved before the day of each match. It doesn't affect the published odds.
 
+**The comparison with past odds.** SL1 matches are also priced a third way: the published price is moved towards what bookmakers'
+closing odds said about the two clubs in their *earlier* matches (`odds_shadow` in the config). It doesn't affect the published odds,
+and neither the odds nor this comparison are part of the public repository. [TESTS.md](TESTS.md#match-odds) has the backtest.
+
 ## Known limits
 
 - **No team news.** The model sees only results. It knows nothing of injuries, line-ups, transfers or a club in financial trouble.

@@ -117,6 +117,31 @@ cup_params:
   method: host_league
   scale: 350
 
+# Comparison run (`python -m soccermodel odds-shadow greece --download`): live SL1 prices corrected by what closing odds
+# said about each club in its earlier matches. Published odds are unaffected. See soccermodel/odds_shadow.py.
+odds_shadow:
+  league: sl1
+  k: 0.3                        # step of the club states (0.1-0.5 all help; same value as the Japanese model)
+  tilt: 0.8                     # share of the state difference that goes into the price; `python tools/backtest.py greece odds`
+  max_age_days: 365             # a club without odds for longer starts again from 0
+  file: odds/SL1.csv            # fetched by --download
+  url: https://football-data.co.uk/mmz4281/{season}/G1.csv
+  first_season: 2017-18
+  columns:                      # closing odds: market average, or Pinnacle where a season has no average
+    - [AvgCH, AvgCD, AvgCA]
+    - [PSCH, PSCD, PSCA]
+  names:                        # source name -> name used here
+    AEK: AEK Athens
+    Apollon: Apollon Smirnis
+    Athens Kallithea: Kallithea
+    Giannina: PAS Giannina
+    Iraklis: Iraklis 1908
+    Larisa: Larissa
+    Levadeiakos: Levadiakos
+    OFI Crete: OFI
+    Olympiakos: Olympiakos Piraeus
+    Panetolikos: Panaitolikos
+
 # Cup shoot-outs: coin = 50/50, skill = per-team conversion rates from penalties.csv
 penalties:
   method: skill

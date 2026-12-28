@@ -48,6 +48,7 @@ Figures come from the time each test was made, on the model as it then was. Reru
 | Gamma: a scale that changes during the season? *(earlier seasons only)* | 540 → 270: **−0.34%** ±0.12, better in all six seasons. No gain in SL1 or SL2 | Gamma only |
 | For matches months away, use today's scale or the scale of their own date? | Today's: −0.2 to **−1.0%** | Today's |
 | Do clubs with nothing to play for do worse? | SL2 and Gamma: worth 64 ±18 Elo points, though it depends on who counts as settled (from −6 to 101); −0.1 to −0.3% on late matches *(earlier seasons only)*. SL1: about 10 such matches a season, no clear result | 70 points in SL2 and Gamma |
+| SL1: correct prices by what closing odds said about each club in earlier matches? *(earlier seasons only)* | **−0.64%** ±0.36, better in five of eight seasons. That is about a quarter of the gap to the closing odds themselves (−2.7%) | Comparison run only, until its saved forecasts confirm it |
 
 SL2's scale by season, 300 against 400:
 
@@ -158,6 +159,7 @@ python tools/backtest.py greece hfa          # fitted home advantage
 python tools/backtest.py greece goals        # goals model blend
 python tools/backtest.py greece cup          # cup prices
 python tools/backtest.py greece totals       # over/under
+python tools/backtest.py greece odds         # correction by past closing odds (needs the odds file)
 python tools/backtest.py greece simulation   # rating error in the season simulations
 python tools/backtest.py greece stakes       # clubs with nothing to play for
 python tools/backtest_greece.py              # home advantage over time, draws, K, order of the divisions

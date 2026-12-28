@@ -9,6 +9,7 @@ The hierarchical engine's settings come from the config, so its earlier seasons 
     python tools/backtest.py greece simulation  # rating error in the season simulations
     python tools/backtest.py greece cup         # cup prices: home club's league v values per round
     python tools/backtest.py greece goals       # attack/defence goals model blended into the 1X2 prices
+    python tools/backtest.py greece odds        # prices corrected by earlier closing odds (needs the odds file)
 
 The country is a folder under data/ or a path to one. Every match is priced only with what was known
 before it: ratings are pre-match by construction, HFA and draw rates come from earlier matches of the
@@ -293,6 +294,42 @@ def goals_section(stages=(0.05, 0.1, 0.3, 0.5, 0.7)):
             r = pd.concat(rows)
             print(f"   {t:8s} {100 * stage:3.0f}% played: full weight throughout {pct(r.full, r.ratings)}, "
                   f"fading {pct(r.fade, r.ratings)}")
+
+
+def odds_section(steps=(0.1, 0.2, 0.3, 0.4, 0.5)):
+    """The odds shadow's correction (soccermodel/odds_shadow.py), its tilt refitted before each season on earlier ones."""
+    global FROM_SEASON
+    from scipy.optimize import minimize_scalar
+    from soccermodel.odds_shadow import attach_odds, club_states, load_odds, tilted
+    oc = cfg['odds_shadow']
+    path = cfg['dir'] / oc['file']
+    if not path.exists():
+        sys.exit(f"No odds file {path}: run `python -m soccermodel odds-shadow {cfg['dir'].name} --download` first")
+    scored, FROM_SEASON = FROM_SEASON, oc['first_season']
+    d = live_prices()
+    FROM_SEASON = scored
+    d = d[d['tournament'] == cfg['leagues'][oc['league']]['tournament']].sort_values('date', kind='stable')
+    d = attach_odds(d, load_odds(path, {**cfg['aliases'], **(oc.get('names') or {})}))
+    p, y = davidson(d['diff'].values, d['nu'].values), d['outcome'].values
+    gap = np.log(d['mk1'] / d['mk2']).values - d['diff'].values * np.log(10) / 400
+    test = (d['season'] >= FROM_SEASON).values
+    print(f"{len(d)} matches from {d['season'].min()}, {np.isfinite(gap).sum()} with closing odds; {test.sum()} scored")
+    for k in steps:
+        f, _, _ = club_states(d['date'], d['home'], d['away'], gap, k, int(oc['max_age_days']))
+        fit = lambda rows: minimize_scalar(lambda b: log_loss(*tilted(*p, b * f), y)[rows].sum(), bounds=(-1, 3), method='bounded').x
+        new, tilts = d['loss'].values.copy(), []
+        for s in sorted(d.loc[test, 'season'].unique()):
+            now = (d['season'] == s).values
+            tilts.append(fit((d['season'] < s).values))
+            new[now] = log_loss(*tilted(*p, tilts[-1] * f), y)[now]
+        fixed = log_loss(*tilted(*p, float(oc['tilt']) * f), y)
+        seasons = [f"{s} {100 * (new[i].mean() / d['loss'].values[i].mean() - 1):+.1f}" for s, i in d[test].groupby('season').indices.items()
+                   for i in [np.flatnonzero(test)[i]]]
+        print(f"   k {k}: {pct(new[test], d['loss'].values[test])} | config tilt {pct(fixed[test], d['loss'].values[test])} | tilt per season "
+              f"{' '.join(f'{b:.2f}' for b in tilts)}, now {fit(np.ones(len(d), bool)):.2f} | {', '.join(seasons)}")
+    has = test & np.isfinite(gap)
+    book = log_loss(d['mk1'].values, d['mkX'].values, d['mk2'].values, y)
+    print(f"   closing odds themselves: {pct(book[has], d['loss'].values[has])}")
 
 
 def _cup_split(past, past_hfa, te, labels):
@@ -720,7 +757,7 @@ if __name__ == '__main__':
     np.seterr(divide='ignore', invalid='ignore')   # shares are 0 before a tournament's first matches
     args = [a for a in sys.argv[1:]]
     sections = {'scale': scale_section, 'hfa': hfa_section, 'totals': totals_section, 'simulation': simulation_section,
-                'goals': goals_section, 'cup': cup_section,
+                'goals': goals_section, 'cup': cup_section, 'odds': odds_section,
                 'stakes': lambda: stakes_section(elo_history())}
     if len(args) != 2 or args[1] not in sections:
         sys.exit(__doc__)
