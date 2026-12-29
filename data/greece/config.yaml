@@ -124,8 +124,11 @@ odds_shadow:
   k: 0.3                        # step of the club states (0.1-0.5 all help; same value as the Japanese model)
   tilt: 0.8                     # share of the state difference that goes into the price; `python tools/backtest.py greece odds`
   # Draw rule, scored separately and together with the correction above: the draw's relative weight x
-  # exp(weight x (level - slope x rating gap incl. HFA / 100)). `python tools/backtest.py greece draws`; SL2 and Gamma: no gain.
-  draw: {level: 0.32, slope: 0.155, weight: 0.5}
+  # exp(weight x (level - slope x rating gap incl. HFA / 100)), the gap counting up to `cap`: without it the
+  # draw almost vanished for big favourites. `python tools/backtest.py greece draws`; SL2 and Gamma: no gain.
+  # At these values the average forecast over past matches still equals the real draw rate (that is nu's job).
+  draw: {level: 0.37, slope: 0.28, weight: 0.5, cap: 250}
+  goals_draw: true              # also score the draw a goals model gives (goals rising with the gap); nothing to set
   max_age_days: 365             # a club without odds for longer starts again from 0
   file: odds/SL1.csv            # fetched by --download
   url: https://football-data.co.uk/mmz4281/{season}/G1.csv

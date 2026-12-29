@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from soccermodel.odds_shadow import attach_odds, club_states, corrected, download, draw_ruled, load_odds, market_loss, parse_season, side_scores, tilted
+from soccermodel.odds_shadow import GoalDraws, attach_odds, club_states, corrected, download, draw_ruled, load_odds, market_loss, parse_season, side_scores, tilted
+from soccermodel.poisson import davidson
 
 COLUMNS = [['AvgCH', 'AvgCD', 'AvgCA'], ['PSCH', 'PSCD', 'PSCA']]
 OC = {'first_season': '2025-26', 'url': 'x/{season}/G1.csv', 'columns': COLUMNS}
@@ -39,6 +40,30 @@ def test_draw_rule_depends_on_evenness_and_keeps_the_win_ratio():
     assert sum(even) == pytest.approx(1) and uneven[0] / uneven[2] == pytest.approx(16)
     assert draw_ruled(0.05, 0.15, 0.80, 0.3, 0.15) == pytest.approx(uneven[::-1])            # the same for home and away
     assert draw_ruled(0.5, 0.3, 0.2, 0.3, 0.15, weight=0) == pytest.approx((0.5, 0.3, 0.2))
+    ratio = lambda p, cap: (lambda q: q[1] / np.sqrt(q[0] * q[2]) / (p[1] / np.sqrt(p[0] * p[2])))(draw_ruled(*p, 0.3, 0.15, cap=cap))
+    big, bigger = (0.80, 0.15, 0.05), (0.88, 0.10, 0.02)                          # gaps of 482 and 657
+    assert ratio(big, 250) == pytest.approx(ratio(bigger, 250)) == pytest.approx(np.exp(0.3 - 0.15 * 2.5))
+    assert ratio(big, 500) == pytest.approx(ratio(big, np.inf)) and ratio(bigger, 500) > ratio(bigger, np.inf)
+
+
+def test_draws_from_goals_need_goals_that_rise_with_the_gap():
+    flat, rising = GoalDraws(2.5, 0.0, 0.0), GoalDraws(2.5, 0.0, 0.07)
+    assert flat.nu(0) == pytest.approx(rising.nu(0)) and flat.nu(300) == pytest.approx(flat.nu(0), rel=0.02)   # like Davidson
+    assert rising.nu(-300) == rising.nu(300) < 0.9 * rising.nu(0)
+    p = rising.price(0.6, 0.25, 0.15)
+    assert sum(p) == pytest.approx(1) and p[0] / p[2] == pytest.approx(4)
+
+
+def test_draws_from_goals_keep_the_average_and_find_the_rise():
+    rng = np.random.default_rng(1)
+    gap = rng.normal(60, 200, 4000)
+    goals = rng.poisson(2.5 * np.exp(0.07 * np.abs(gap) / 100 - 0.1))
+    drawn = rng.random(4000) < 0.26
+    m = GoalDraws.fit(gap, drawn, np.ones(4000), goals)
+    assert m.rise == pytest.approx(0.07, abs=0.02)
+    assert davidson(gap, m.nu(gap))[1].mean() == pytest.approx(drawn.mean())
+    c = corrected((0.5, 0.3, 0.2), 0.4, None, m)
+    assert list(c) == ['live', 'shadow', 'goals'] and c['goals'] == pytest.approx(m.price(0.5, 0.3, 0.2))
 
 
 def test_corrections_apart_and_together():

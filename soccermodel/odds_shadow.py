@@ -7,12 +7,15 @@ is used, and the published outputs are not touched.
     club state            = Elo on those gaps: after each match both clubs move by k x (gap - expected gap)
     shadow price          = live price moved by tilt x (state home - state away), on the logit
 
-Two more prices are compared with the live one (without the config's `draw:` block, only the shadow price):
+More prices are compared with the live one, the first two with the config's `draw:` block, the last with `goals_draw: true`:
 
-    draw price            = live price with the draw's relative weight x exp(weight x (level - slope x |gap| / 100)),
+    draw price            = live price with the draw's relative weight x exp(weight x (level - slope x min(|gap|, cap) / 100)),
                             gap = the live price's own rating gap, home advantage included: more draws in even
-                            matches, fewer in one-sided ones
+                            matches, fewer in one-sided ones, no further cut beyond the cap
     both                  = the draw price, then the shadow's move
+    goals price           = live price with the draw a Poisson goals model gives at that gap, when total goals rise with
+                            the gap as in the over/under prices (goals.fit_totals), scaled so that the average forecast
+                            over past matches equals the real draw rate. No setting of its own
 
 The model logit of a played match is its pre-match rating gap with today's scale and home advantage of its league.
 The states are rebuilt from the odds file on every run. Backtests: `python tools/backtest.py greece odds` (tilt)
@@ -22,7 +25,8 @@ Config (`odds_shadow:` in the country's config.yaml):
     league: sl1            league key to shadow-price; its own matches move the states
     k: 0.3                 step of the states
     tilt: 0.8              how much of the state difference goes into the price
-    draw: {level, slope, weight}   the draw rule; weight 0.5 = half of the fitted correction
+    draw: {level, slope, weight, cap}   the draw rule; weight 0.5 = half of the fitted correction
+    goals_draw: true       also price the draw from expected goals
     max_age_days: 365      a club without odds for longer than this starts again from 0
     file: odds/SL1.csv     closing odds, under the country folder: season,date,home,away,odds1,oddsX,odds2 (names as in the source)
     url, first_season      football-data.co.uk season file ({season} = 2627 for 2026-27) and the first season to fetch
@@ -44,18 +48,21 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import brentq
 
 from . import odds as odds_mod
 from .data import DataError, load_config, load_initial_elo, load_results, match_results
 from .elo import ClubEloWeights, run_elo, season_progress
 from .hierarchical import run_hierarchical
-from .params import TournamentParams, fit_hfa_draw, scale_spread, tournament_stats
+from .goals import TILT_UPDATE, compute_tilts, fit_totals
+from .params import TournamentParams, fit_hfa_draw, recent_goals, scale_spread, tournament_stats
 from .pipeline import CACHE_DIR, current_season_lengths
+from .poisson import davidson, score_matrix
 from .shadow import KEY, PROBS, _read, _table, competition_of, score, update_log
 
 ODDS = ['odds1', 'oddsX', 'odds2']
 MARKET = ['mk1', 'mkX', 'mk2']
-NAMES = {'shadow': 'past closing odds', 'draw': 'draw rule', 'both': 'both'}
+NAMES = {'shadow': 'past closing odds', 'draw': 'draw rule', 'both': 'both', 'goals': 'draws from goals'}
 OVERROUND = (1.0, 1.15)             # a real 1X2 line; outside = broken quote, ignored
 
 
@@ -145,25 +152,76 @@ def tilted(p1, px, p2, shift):
     return a / total, px / total, b / total
 
 
-def draw_ruled(p1, px, p2, level: float, slope: float, weight: float = 1.0):
+def draw_ruled(p1, px, p2, level: float, slope: float, weight: float = 1.0, cap: float = np.inf):
     """Draws by how even the match is (module docstring); the home and away wins keep their ratio."""
-    gap = np.abs(400 * np.log10(p1 / p2))
+    gap = np.minimum(np.abs(400 * np.log10(p1 / p2)), cap)
     draw = px * np.exp(weight * (level - slope * gap / 100))
     total = p1 + draw + p2
     return p1 / total, draw / total, p2 / total
 
 
-def corrected(live, shift, draw: dict = None) -> dict:
+class GoalDraws:
+    """
+    Draws as a Poisson goals model has them. At a rating gap g (home advantage included) total goals are
+    average x exp(level + rise x g / 100), shared so that home and away wins keep the ratio the gap gives them; the
+    draw's weight nu(g) = draw / sqrt(home win x away win) comes from the scores, times one factor for every match.
+    """
+    GAPS = np.arange(0, 801, 25)
+
+    def __init__(self, average: float, level: float, rise: float):
+        self.rise, self.factor = rise, 1.0
+        self.curve = np.array([self._nu(g, average * np.exp(level + rise * g / 100)) for g in self.GAPS])
+
+    @staticmethod
+    def _nu(gap: float, total: float) -> float:
+        def outcome(edge):                                   # edge: the favourite's lead in expected goals, share of the total
+            m = score_matrix(total * (1 + edge) / 2, total * (1 - edge) / 2)
+            return np.tril(m, -1).sum(), np.trace(m), np.triu(m, 1).sum()
+        edge = brentq(lambda e: 400 * np.log10(outcome(e)[0] / outcome(e)[2]) - gap, 0, 0.9999) if gap else 0.0
+        win, draw, loss = outcome(edge)
+        return draw / np.sqrt(win * loss)
+
+    def nu(self, gap):
+        return self.factor * np.interp(np.abs(gap), self.GAPS, self.curve)
+
+    @classmethod
+    def fit(cls, gap, drawn, tilt_product, goals, halflife: float = None) -> 'GoalDraws':
+        """From a league's past matches in date order: rating gaps incl. home advantage, draws (0/1), goals."""
+        goals = pd.Series(np.asarray(goals, float))
+        if halflife:
+            *average, now = recent_goals(goals, float(halflife))
+        else:
+            average = now = goals.mean()
+        f = fit_totals(gap, tilt_product, average, goals)
+        model, real = cls(now, f['level'], f['gap']), np.mean(drawn)
+
+        def miss(factor):
+            model.factor = factor
+            return davidson(gap, model.nu(gap))[1].mean() - real
+        model.factor = brentq(miss, 0.1, 10)
+        return model
+
+    def price(self, p1, px, p2):
+        """The draw from the goals model; the home and away wins keep their ratio."""
+        draw = self.nu(400 * np.log10(p1 / p2)) * np.sqrt(p1 * p2)
+        total = p1 + draw + p2
+        return p1 / total, draw / total, p2 / total
+
+
+def corrected(live, shift, draw: dict = None, goal_draws: GoalDraws = None) -> dict:
     """{side: (prob1, probX, prob2)} of the live price and its corrections."""
     out = {'live': tuple(live), 'shadow': tilted(*live, shift)}
     if draw:
         out['draw'] = draw_ruled(*live, **draw)
         out['both'] = tilted(*out['draw'], shift)
+    if goal_draws:
+        out['goals'] = goal_draws.price(*live)
     return out
 
 
 def model_logit(cfg: dict, results: pd.DataFrame, league: str) -> pd.DataFrame:
-    """The league's played matches in date order with the live model's ln(prob1 / prob2), at today's scale and HFA."""
+    """The league's played matches in date order with the live model's ln(prob1 / prob2), at today's scale and HFA,
+    and `tilt_product`, the clubs' goal tilts before the match."""
     lg = cfg['leagues'][league]
     t = lg['tournament']
     params = TournamentParams(cfg, tournament_stats(results, cfg['season'], (cfg.get('prediction_params') or {}).get('hfa_halflife')))
@@ -174,6 +232,8 @@ def model_logit(cfg: dict, results: pd.DataFrame, league: str) -> pd.DataFrame:
         _, h = run_hierarchical(results, load_initial_elo(cfg), params, weights, cfg['hierarchical'], lengths)
     else:
         _, h = run_elo(results, load_initial_elo(cfg), params, weights, lengths=lengths)
+    update = float((cfg.get('total_goals') or {}).get('tilt_update', TILT_UPDATE))
+    h = h.assign(tilt_product=compute_tilts(results, params, update, history=True)[1])
     h = h[h['tournament'] == t].sort_values('date', kind='stable').reset_index(drop=True)
     pred = params.prediction(t, lg.get('predict'))
     diff = (h['home_elo'] - h['away_elo']) * scale_spread(pred['scale'], sum(season_progress(h, lengths)) / 2)
@@ -246,7 +306,12 @@ def odds_shadow(country_dir: Path, live_dir: Path, fetch: bool = False, log=prin
     lp = [live[c].to_numpy(float) for c in PROBS]
     sh, sa = live['home'].map(state).fillna(0.0), live['away'].map(state).fillna(0.0)
     prices = live[['date', 'home', 'away']].assign(competition=league)[KEY]
-    versions = corrected(lp, float(oc['tilt']) * (sh - sa).to_numpy(), oc.get('draw'))
+    goal_draws = None
+    if oc.get('goals_draw'):
+        halflife = ((cfg.get('prediction_params') or {}).get('goals_halflife') or {}).get(cfg['leagues'][league]['tournament'])
+        goal_draws = GoalDraws.fit(h['logit'].to_numpy() * 400 / np.log(10), (h['hg_90'] == h['ag_90']).to_numpy(),
+                                   h['tilt_product'], h['hg_90'] + h['ag_90'], halflife)
+    versions = corrected(lp, float(oc['tilt']) * (sh - sa).to_numpy(), oc.get('draw'), goal_draws)
     sides = [s for s in versions if s != 'live']
     for i, c in enumerate(PROBS):
         for side, p in versions.items():
@@ -287,12 +352,20 @@ def odds_shadow(country_dir: Path, live_dir: Path, fetch: bool = False, log=prin
         d['change'] = d['change'].round(4)
         draws = (f"\n## Draw rule\n\nIn past seasons the live price gave too few draws in even matches and too many in one-sided ones. This correction "
                  f"raises the draw in even matches and lowers it in one-sided ones (level {dc['level']}, slope {dc['slope']}, "
-                 f"weight {dc['weight']}). The largest changes each way:\n\n"
-                 f"{_table(d[KEY[1:] + ['probX_live', 'probX_draw', 'change', 'oddsX_live', 'oddsX_draw']])}")
+                 f"weight {dc['weight']}" + (f", the same for every gap above {dc['cap']} points" if 'cap' in dc else '') + f"). The largest changes each way:\n\n"
+                 f"{_table(d[KEY[1:] + ['probX_live', 'probX_draw', 'change', 'oddsX_live', 'oddsX_draw'] + (['probX_goals', 'oddsX_goals'] if goal_draws else [])])}")
+    if goal_draws:
+        draws += (f"\n## Draws from goals\n\nThe draw a goals model gives, with goals rising {100 * (np.exp(goal_draws.rise) - 1):.1f}% per 100 "
+                  f"points of rating gap as in the over/under prices. The average over past matches stays at the real draw rate, and there is no setting of its own.\n\n"
+                  + _table(pd.DataFrame([{'rating gap': g, 'draw live %': round(100 * float(davidson(g, live_nu)[1]), 1),
+                                          'draw from goals %': round(100 * float(davidson(g, goal_draws.nu(g))[1]), 1)}
+                                         for live_nu in [float(np.median(lp[1] / np.sqrt(lp[0] * lp[2])))]
+                                         for g in (0, 100, 200, 300, 400, 600)])))
     text = (f"# Comparison: live prices v live prices corrected by past closing odds\n\n"
             f"{cfg['leagues'][league]['name']} only. \"Shadow\" (correction \"{NAMES['shadow']}\") moves each live price towards what bookmakers' closing odds said about "
             f"the two clubs in their earlier matches. "
             + ("A draw rule is compared as well, alone and together with it. " if dc else '')
+            + ("So is the draw a goals model gives. " if goal_draws else '')
             + f"The published odds aren't affected. Run {run} UTC.\n\n"
             f"Club states from {n:,} matches with closing odds, the latest on {h.loc[h['mk1'].notna(), 'date'].max():%Y-%m-%d} "
             f"(step {oc['k']}, tilt {oc['tilt']}).\n\n"

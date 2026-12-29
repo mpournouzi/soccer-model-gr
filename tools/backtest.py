@@ -333,38 +333,75 @@ def odds_section(steps=(0.1, 0.2, 0.3, 0.4, 0.5)):
     print(f"   closing odds themselves: {pct(book[has], d['loss'].values[has])}")
 
 
-def _fit_draws(p, y) -> np.ndarray:
+def _fit_draws(p, y, cap=np.inf) -> np.ndarray:
     """(level, slope) of the draw rule (soccermodel/odds_shadow.py, at full weight) that fit these matches best."""
     from soccermodel.odds_shadow import draw_ruled
-    return minimize(lambda x: log_loss(*draw_ruled(*p, *x), y).sum(), [0.0, 0.0], method='Nelder-Mead').x
+    return minimize(lambda x: log_loss(*draw_ruled(*p, *x, cap=cap), y).sum(), [0.0, 0.0], method='Nelder-Mead').x
 
 
 def draws_section(weights_tried=(0.25, 0.5, 0.75, 1.0)):
-    """The draw rule per league, level and slope refitted before each season on earlier ones."""
-    global FROM_SEASON
-    from soccermodel.odds_shadow import attach_odds, club_states, draw_ruled, load_odds, tilted
+    """The draw rule per league, level and slope refitted before each season on earlier ones. As in a live run, home
+    advantage and nu are those of the day for all past matches: only then do the fitted values suit the config, and
+    leave the average draw forecast at the real rate. The config's cap is used for every league.
+    Ratings only: Gamma's goals model isn't included."""
+    from soccermodel.odds_shadow import GoalDraws, attach_odds, club_states, draw_ruled, load_odds, tilted
     oc = cfg.get('odds_shadow') or {}
-    scored, FROM_SEASON = FROM_SEASON, min(results['season'])        # earlier seasons only for fitting
-    prices = live_prices()
-    FROM_SEASON = scored
+    hist, settings = live_history()
+    params = TournamentParams(cfg, tournament_stats(results, cfg['season'], settings['halflife']))
+    update = float((cfg.get('total_goals') or {}).get('tilt_update', 0.04))
+    hist = hist.assign(tilt_product=compute_tilts(results, params, update, history=True)[1])
+    goals_halflife = (cfg.get('prediction_params') or {}).get('goals_halflife') or {}
+    cap = float((oc.get('draw') or {}).get('cap', np.inf))
     for t in LEAGUES:
-        d = prices[prices['tournament'] == t].sort_values('date', kind='stable').reset_index(drop=True)
-        p, y, season = np.stack(davidson(d['diff'].values, d['nu'].values)), d['outcome'].values, d['season'].values
+        d = hist[hist['tournament'] == t].sort_values('date', kind='stable').reset_index(drop=True)
+        spread = scale_spread(check_scale(settings['scale'].get(t, 400)), sum(season_progress(d, lengths)) / 2)
+        gaps, y, season = ((d['home_elo'] - d['away_elo']) * spread).values, _outcome(d), d['season'].values
+
+        def price(past, rows):
+            """Live-style prices of `rows` with the home advantage and nu known after `past`: probabilities, Elo gaps."""
+            if t in ((cfg.get('prediction_params') or {}).get('hfa_fitted') or []):
+                hfa = fit_hfa_draw(gaps[past], d['hg_90'][past], d['ag_90'][past])[0]
+            else:
+                share = lambda o: (lambda x: x.ewm(halflife=settings['halflife'][t]).mean().iloc[-1] if t in settings['halflife']
+                                   else x.mean())(pd.Series((y[past] == o).astype(float)))
+                hfa = 400 * np.log10(share(0) / share(2))
+            nu = nu_from_draw_rate(calibrate_draw_rate(gaps[past] + hfa, (y[past] == 1).mean()))
+            return np.stack(davidson(gaps[rows] + hfa, nu)), gaps[rows] + hfa
+
         seasons = [s for s in sorted(set(season)) if s >= FROM_SEASON and (season < s).sum() >= 300]
-        fits = {s: _fit_draws(p[:, season < s], y[season < s]) for s in seasons}
-        test, base = np.isin(season, seasons), d['loss'].values
-        now = _fit_draws(p, y)
+        test, every = np.isin(season, seasons), np.ones(len(d), bool)
+        p, d['diff'] = price(every, every)                       # replaced season by season where scored
+        now, average = _fit_draws(p, y, cap), p[1].mean()
+        ruled_average = draw_ruled(*p, *now, 0.5, cap)[1].mean()
+        mine = oc.get('draw') if oc.get('league') and t == cfg['leagues'][oc['league']]['tournament'] else None
+        config_average = f"with the config's rule {draw_ruled(*p, **mine)[1].mean():.4f}, " if mine else ''
+        fits, by_goals, rises = {}, p.copy(), []
+        for s in seasons:
+            past, i = season < s, season == s
+            before, before_gap = price(past, past)
+            fits[s] = _fit_draws(before, y[past], cap)
+            p[:, i], d.loc[i, 'diff'] = price(past, i)
+            model = GoalDraws.fit(before_gap, y[past] == 1, d['tilt_product'][past], (d['hg_90'] + d['ag_90'])[past], goals_halflife.get(t))
+            by_goals[:, i] = model.price(*p[:, i])
+            rises.append(model.rise)
+        base = log_loss(*p, y)
         print(f"{t}: {test.sum()} matches scored; slope per season {' '.join(f'{fits[s][1]:.2f}' for s in seasons)}, "
               f"now level {now[0]:.2f} slope {now[1]:.3f}")
+        print(f"   average draw forecast, all past matches: live {average:.4f}, with the rule at weight 0.5 {ruled_average:.4f}, "
+              f"{config_average}real {(y == 1).mean():.4f}")
         ruled = {}
         for w in weights_tried:
             q = p.copy()
             for s in seasons:
                 i = season == s
-                q[:, i] = draw_ruled(*p[:, i], *fits[s], w)
+                q[:, i] = draw_ruled(*p[:, i], *fits[s], w, cap)
             ruled[w], loss = q, log_loss(*q, y)
             by = ', '.join(f"{s} {100 * (loss[season == s].mean() / base[season == s].mean() - 1):+.1f}" for s in seasons)
             print(f"   weight {w}: {pct(loss[test], base[test])} | {by}")
+        loss = log_loss(*by_goals, y)
+        by = ', '.join(f"{s} {100 * (loss[season == s].mean() / base[season == s].mean() - 1):+.1f}" for s in seasons)
+        print(f"   draws from goals (rise per 100 points {' '.join(f'{r:.3f}' for r in rises)}): {pct(loss[test], base[test])} | {by}")
+        print(f"   draw rule at weight 0.5 v draws from goals: {pct(log_loss(*ruled[0.5], y)[test], loss[test])}")
         path = cfg['dir'] / oc.get('file', '-')
         if oc.get('draw') and t == cfg['leagues'][oc['league']]['tournament'] and path.exists():
             m = attach_odds(d, load_odds(path, {**cfg['aliases'], **(oc.get('names') or {})}))
@@ -374,9 +411,9 @@ def draws_section(weights_tried=(0.25, 0.5, 0.75, 1.0)):
             for name, q in (('config tilt by past closing odds alone', p), (f'the same with the draw rule at weight {w}', ruled.get(w, p))):
                 print(f"   {name}: {pct(log_loss(*tilted(*q, float(oc['tilt']) * f), y)[test], base[test])}")
         bins = pd.qcut(d.loc[test, 'diff'].abs(), 5, labels=['most even', '2', '3', '4', 'most one-sided'])
-        table = pd.DataFrame({'live': p[1][test], 'weight 0.5': ruled[0.5][1][test], 'real': (y == 1)[test]}).groupby(bins.values, observed=True).mean()
+        table = pd.DataFrame({'live': p[1][test], 'weight 0.5': ruled[0.5][1][test], 'goals': by_goals[1][test], 'real': (y == 1)[test]}).groupby(bins.values, observed=True).mean()
         print('   draw rate by fifth of |rating gap|:  ' + '  '.join(
-            f"{k} {r['live']:.3f} -> {r['weight 0.5']:.3f} (real {r['real']:.3f})" for k, r in table.iterrows()))
+            f"{k} {r['live']:.3f} -> {r['weight 0.5']:.3f}, goals {r['goals']:.3f} (real {r['real']:.3f})" for k, r in table.iterrows()))
 
 
 def _cup_split(past, past_hfa, te, labels):
