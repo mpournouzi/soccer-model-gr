@@ -1,6 +1,6 @@
 # Greece 2026-27 — matchday report
 
-Results up to **2026-12-23** (22,965 matches). Generated 2026-12-28 18:32 UTC. Full tables are in the CSV files next to this report and in `report.xlsx`.
+Results up to **2026-12-23** (22,965 matches). Generated 2026-12-29 07:15 UTC. Full tables are in the CSV files next to this report and in `report.xlsx`.
 
 <details>
 <summary>How to read this page</summary>
