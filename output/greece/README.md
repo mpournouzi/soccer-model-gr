@@ -1,6 +1,6 @@
 # Greece 2026-27 — matchday report
 
-Results up to **2026-12-23** (22,965 matches). Generated 2026-12-29 07:15 UTC. Full tables are in the CSV files next to this report and in `report.xlsx`.
+Results up to **2026-12-23** (22,965 matches). Generated 2027-01-02 09:45 UTC. Full tables are in the CSV files next to this report and in `report.xlsx`.
 
 <details>
 <summary>How to read this page</summary>
@@ -227,18 +227,18 @@ Stakes: every side still has something to play for, so no prices are adjusted.
 
 | group | team | Promoted % | Promoted Yes |
 |---|---|---|---|
-| 1 | Doxa Dramas | 69.2 | 1.38 |
-| 4 | Trikala | 57.7 | 1.62 |
+| 1 | Doxa Dramas | 69.5 | 1.38 |
+| 4 | Trikala | 57.1 | 1.65 |
 | 10 | Chania Poli | 34.8 | 2.55 |
 | 8 | Apollon Smirnis | 34.6 | 2.55 |
 | 7 | Loutraki | 27 | 3.2 |
 | 6 | Panachaiki | 26.6 | 3.25 |
-| 5 | Nea Artaki | 23.3 | 3.6 |
+| 5 | Nea Artaki | 23.4 | 3.6 |
 | 6 | Panegialios | 20.7 | 4 |
 | 8 | Doxa Vyrona | 16.1 | 5 |
 | 9 | Pannaxiakos | 14.1 | 5.75 |
 | 2 | Iraklis Thermaikou | 10.8 | 7.25 |
-| 3 | Veria | 10.7 | 7.25 |
+| 3 | Veria | 10.6 | 7.25 |
 
 ### Tables, projections and outrights by group
 
@@ -260,16 +260,16 @@ Stakes: every side still has something to play for, so no prices are adjusted.
 
 | team | Group winner % | Group winner Yes | Relegation % | Relegation Yes | Promoted % | Promoted Yes |
 |---|---|---|---|---|---|---|
-| Doxa Dramas | 94.7 | 1.05 | 0 |  | 69.2 | 1.38 |
-| Xanthi | 5.2 | 13 | 0 |  | 3.2 | 21 |
-| Kavala | 0 | 1001 | 0.4 | 126 | 0 | 3501 |
-| Orfeas Eleftheroupoli | 0 | 2001 | 2 | 34 | 0 | 5001 |
-| Apollon Paralimniou | 0 | 3501 | 11.4 | 7 | 0 | 5001 |
+| Doxa Dramas | 94.8 | 1.05 | 0 |  | 69.5 | 1.38 |
+| Xanthi | 5.2 | 13 | 0 |  | 3.1 | 21 |
+| Kavala | 0 | 1001 | 0.4 | 126 | 0 | 2001 |
+| Orfeas Eleftheroupoli | 0 | 2001 | 1.9 | 34 | 0 | 3501 |
+| Apollon Paralimniou | 0 | 3501 | 11.3 | 7 | 0 | 5001 |
 | Aetos Orfani | 0 |  | 16.8 | 4.85 | 0 |  |
-| PAOP Nea Amisos | 0 |  | 35.6 | 2.5 | 0 |  |
-| Pavlos Melas Koutsou | 0 |  | 59.9 | 1.57 | 0 |  |
-| Ardas Kastaneon | 0 |  | 74.9 | 1.3 | 0 |  |
-| Doxa Neo Sidirochori | 0 |  | 99 | 1.008 | 0 |  |
+| PAOP Nea Amisos | 0 |  | 35.8 | 2.5 | 0 |  |
+| Pavlos Melas Koutsou | 0 |  | 59.6 | 1.57 | 0 |  |
+| Ardas Kastaneon | 0 |  | 75.3 | 1.28 | 0 |  |
+| Doxa Neo Sidirochori | 0 |  | 98.9 | 1.01 | 0 |  |
 
 </details>
 
@@ -294,11 +294,11 @@ Stakes: every side still has something to play for, so no prices are adjusted.
 |---|---|---|---|---|---|---|
 | Iraklis Thermaikou | 32.8 | 2.65 | 0 |  | 10.8 | 7.25 |
 | PAO Kristoni | 31.6 | 2.75 | 0 |  | 7.8 | 9.5 |
-| Asteras Agiou Nikolaou | 22.8 | 3.75 | 0 | 5001 | 5.1 | 15 |
-| Finikas Polichnis | 9.6 | 8 | 0 | 5001 | 1.7 | 34 |
+| Asteras Agiou Nikolaou | 22.8 | 3.75 | 0 | 5001 | 5.2 | 13 |
+| Finikas Polichnis | 9.6 | 8 | 0 | 5001 | 1.6 | 41 |
 | Poseidon Nea Michaniona | 2.9 | 23 | 0.2 | 251 | 0.7 | 81 |
-| Makedonikos Neapolis FC | 0.1 | 501 | 3.4 | 21 | 0 | 3501 |
-| Mpam FC | 0.1 | 351 | 3.9 | 17 | 0 | 5001 |
+| Makedonikos Neapolis FC | 0.1 | 501 | 3.4 | 21 | 0 | 2501 |
+| Mpam FC | 0.1 | 351 | 3.9 | 17 | 0 |  |
 | Polykastro | 0 |  | 37.2 | 2.4 | 0 |  |
 | Panedessaikos | 0 |  | 72.5 | 1.33 | 0 |  |
 | Kilkisiakos | 0 |  | 87.8 | 1.12 | 0 |  |
@@ -325,14 +325,14 @@ Stakes: every side still has something to play for, so no prices are adjusted.
 
 | team | Group winner % | Group winner Yes | Relegation % | Relegation Yes | Promoted % | Promoted Yes |
 |---|---|---|---|---|---|---|
-| Veria | 61.3 | 1.55 | 0 | 5001 | 10.7 | 7.25 |
+| Veria | 61.3 | 1.55 | 0 | 5001 | 10.6 | 7.25 |
 | PAS Giannina | 28 | 3.1 | 0 | 2001 | 5.2 | 13 |
-| Makedonikos Siatista | 6.7 | 11 | 0.2 | 201 | 0.5 | 101 |
+| Makedonikos Siatista | 6.7 | 11 | 0.2 | 201 | 0.6 | 101 |
 | Doxa Masxolouriou | 2.4 | 29 | 1.2 | 51 | 0.2 | 251 |
-| Eordaikos | 0.9 | 67 | 4.4 | 17 | 0.1 | 751 |
+| Eordaikos | 0.9 | 67 | 4.4 | 17 | 0.1 | 501 |
 | Naousa | 0.5 | 101 | 4.4 | 17 | 0.1 | 751 |
 | Anagennisi Artas | 0.2 | 301 | 10.7 | 7.25 | 0 | 2501 |
-| Kastoria | 0.1 | 751 | 19.5 | 4.3 | 0 | 3501 |
+| Kastoria | 0.1 | 751 | 19.5 | 4.3 | 0 | 5001 |
 | Thyella Katsikas | 0 | 5001 | 64 | 1.5 | 0 |  |
 | M. Alexandros Florinas | 0 |  | 95.6 | 1.04 | 0 |  |
 | Vatolakkos | 0 |  | 100 | 1.001 | 0 |  |
@@ -358,11 +358,11 @@ Stakes: every side still has something to play for, so no prices are adjusted.
 
 | team | Group winner % | Group winner Yes | Relegation % | Relegation Yes | Promoted % | Promoted Yes |
 |---|---|---|---|---|---|---|
-| Trikala | 97.8 | 1.02 | 0 |  | 57.7 | 1.62 |
+| Trikala | 97.8 | 1.02 | 0 |  | 57.1 | 1.65 |
 | Ethnikos Neou Keramidiou | 2 | 34 | 0 |  | 0.9 | 67 |
 | Ermis Exochis | 0.1 | 501 | 0.1 | 501 | 0.1 | 751 |
 | Sarakinos | 0 |  | 0.4 | 151 | 0 |  |
-| Pierikos | 0 | 1001 | 0.9 | 67 | 0 | 2001 |
+| Pierikos | 0 | 1001 | 0.9 | 67 | 0 | 2501 |
 | Anthoupoli | 0 |  | 1.2 | 51 | 0 |  |
 | Elassona | 0 |  | 7.8 | 9.5 | 0 |  |
 | Rigas Feraios | 0 |  | 13.3 | 6 | 0 |  |
@@ -391,10 +391,10 @@ Stakes: every side still has something to play for, so no prices are adjusted.
 
 | team | Group winner % | Group winner Yes | Relegation % | Relegation Yes | Promoted % | Promoted Yes |
 |---|---|---|---|---|---|---|
-| Nea Artaki | 85.5 | 1.15 | 0 |  | 23.3 | 3.6 |
+| Nea Artaki | 85.5 | 1.15 | 0 |  | 23.4 | 3.6 |
 | Lamia | 6.8 | 11 | 0 | 751 | 1.5 | 41 |
-| Karystos | 4.1 | 17 | 0 | 1501 | 0.6 | 101 |
-| Diagoras Agias Paraskevi | 2.9 | 23 | 0 | 5001 | 0.5 | 126 |
+| Karystos | 4.1 | 17 | 0 | 1501 | 0.7 | 81 |
+| Diagoras Agias Paraskevi | 2.9 | 23 | 0 | 5001 | 0.4 | 126 |
 | Anagennisi Schimatari | 0.7 | 81 | 1.2 | 51 | 0.2 | 301 |
 | Tamyniakos | 0 | 2001 | 10.1 | 7.5 | 0 | 5001 |
 | Asteras Stavros | 0 |  | 28.1 | 3.1 | 0 |  |

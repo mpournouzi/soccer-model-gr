@@ -50,8 +50,9 @@ def compare_prices(live_dir: Path, shadow_dir: Path, comps: list) -> pd.DataFram
         cols = ['date', 'home', 'away', 'home_elo', 'away_elo'] + PROBS + ['odds1', 'oddsX', 'odds2']
         m = live[cols].merge(shadow[cols], on=['date', 'home', 'away'], suffixes=('_live', '_shadow'))
         out.append(m.assign(competition=comp))
-    if not out:
-        return pd.DataFrame(columns=KEY)
+    if not out:                     # nothing left to play: the last matches still have to be scored
+        sides = [f'{c}_{side}' for c in PROBS + ['odds1', 'oddsX', 'odds2'] for side in ('live', 'shadow')] + ['prob1_diff']
+        return pd.DataFrame(columns=KEY + sides).astype({c: float for c in sides})
     df = pd.concat(out, ignore_index=True)
     df['prob1_diff'] = (df['prob1_shadow'] - df['prob1_live']).round(4)
     return df[KEY + [c for c in df.columns if c not in KEY]]
@@ -99,6 +100,8 @@ def update_log(log: pd.DataFrame, prices: pd.DataFrame, run: str, sides=('live',
         log = log[log['date'].astype(str) > log['last_run'].str[:10]]
     if log.empty:
         return new.assign(first_run=run)
+    if new.empty:                   # joining an empty table would change the column types
+        return log.sort_values(KEY, kind='stable').reset_index(drop=True)
     first = log.set_index(KEY)['first_run']
     new = new.assign(first_run=[first.get(tuple(k), run) for k in new[KEY].itertuples(index=False)])
     keep = log[~log.set_index(KEY).index.isin(new.set_index(KEY).index)]
@@ -123,7 +126,7 @@ def score(log: pd.DataFrame, results: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(columns=['competition', 'matches', 'live', 'shadow', 'change %', 'se %'])
     o = np.where(m['hg_90'] > m['ag_90'], 0, np.where(m['hg_90'] < m['ag_90'], 2, 1))
     for side in ('live', 'shadow'):
-        p = m[[f'{q}_{side}' for q in PROBS]].to_numpy()[np.arange(len(m)), o]
+        p = m[[f'{q}_{side}' for q in PROBS]].to_numpy(float)[np.arange(len(m)), o]
         m[side] = -np.log(np.clip(p, 1e-12, None))
     rows = []
     for comp, g in [('all', m)] + list(m.groupby('competition')):

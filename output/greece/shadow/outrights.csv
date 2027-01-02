@@ -117,7 +117,7 @@ sl2,Relegation,PAOK II,59.1,50.6,-8.5
 sl2,Relegation,Pyrgos,74.7,82.9,8.2
 sl2,Relegation,Apollon Pontou,87.6,80.0,-7.6
 sl2,Relegation,Zakynthos,99.3,98.5,-0.8
-gamma,Group winner,Doxa Dramas,94.7,80.2,-14.5
+gamma,Group winner,Doxa Dramas,94.8,80.2,-14.6
 gamma,Group winner,Xanthi,5.2,19.1,13.9
 gamma,Group winner,Kavala,0.0,0.7,0.7
 gamma,Group winner,Orfeas Eleftheroupoli,0.0,0.0,0.0
@@ -233,13 +233,13 @@ gamma,Group winner,Episkopi,0.0,0.0,0.0
 gamma,Relegation,Doxa Dramas,0.0,0.0,0.0
 gamma,Relegation,Xanthi,0.0,0.0,0.0
 gamma,Relegation,Kavala,0.4,0.2,-0.2
-gamma,Relegation,Orfeas Eleftheroupoli,2.0,5.9,3.9
-gamma,Relegation,Apollon Paralimniou,11.4,13.6,2.2
+gamma,Relegation,Orfeas Eleftheroupoli,1.9,5.9,4.0
+gamma,Relegation,Apollon Paralimniou,11.3,13.6,2.3
 gamma,Relegation,Aetos Orfani,16.8,16.5,-0.3
-gamma,Relegation,PAOP Nea Amisos,35.6,39.0,3.4
-gamma,Relegation,Pavlos Melas Koutsou,59.9,59.8,-0.1
-gamma,Relegation,Ardas Kastaneon,74.9,68.8,-6.1
-gamma,Relegation,Doxa Neo Sidirochori,99.0,96.2,-2.8
+gamma,Relegation,PAOP Nea Amisos,35.8,39.0,3.2
+gamma,Relegation,Pavlos Melas Koutsou,59.6,59.8,0.2
+gamma,Relegation,Ardas Kastaneon,75.3,68.8,-6.5
+gamma,Relegation,Doxa Neo Sidirochori,98.9,96.2,-2.7
 gamma,Relegation,Iraklis Thermaikou,0.0,0.0,0.0
 gamma,Relegation,PAO Kristoni,0.0,0.0,0.0
 gamma,Relegation,Asteras Agiou Nikolaou,0.0,0.1,0.1
@@ -343,8 +343,8 @@ gamma,Relegation,Panakrotiriakos,19.7,21.1,1.4
 gamma,Relegation,AE Neapolis,84.2,88.7,4.5
 gamma,Relegation,Olympiakos Hersonisos,88.8,83.6,-5.2
 gamma,Relegation,Episkopi,93.5,81.5,-12.0
-gamma,Promoted,Doxa Dramas,69.2,48.1,-21.1
-gamma,Promoted,Xanthi,3.2,14.8,11.6
+gamma,Promoted,Doxa Dramas,69.5,48.1,-21.4
+gamma,Promoted,Xanthi,3.1,14.8,11.7
 gamma,Promoted,Kavala,0.0,0.5,0.5
 gamma,Promoted,Orfeas Eleftheroupoli,0.0,0.0,0.0
 gamma,Promoted,Apollon Paralimniou,0.0,0.0,0.0
@@ -355,8 +355,8 @@ gamma,Promoted,Ardas Kastaneon,0.0,0.0,0.0
 gamma,Promoted,Doxa Neo Sidirochori,0.0,0.0,0.0
 gamma,Promoted,Iraklis Thermaikou,10.8,11.5,0.7
 gamma,Promoted,PAO Kristoni,7.8,8.0,0.2
-gamma,Promoted,Asteras Agiou Nikolaou,5.1,2.9,-2.2
-gamma,Promoted,Finikas Polichnis,1.7,1.6,-0.1
+gamma,Promoted,Asteras Agiou Nikolaou,5.2,2.9,-2.3
+gamma,Promoted,Finikas Polichnis,1.6,1.6,0.0
 gamma,Promoted,Poseidon Nea Michaniona,0.7,2.6,1.9
 gamma,Promoted,Makedonikos Neapolis FC,0.0,0.3,0.3
 gamma,Promoted,Mpam FC,0.0,0.0,0.0
@@ -364,9 +364,9 @@ gamma,Promoted,Polykastro,0.0,0.0,0.0
 gamma,Promoted,Panedessaikos,0.0,0.0,0.0
 gamma,Promoted,Kilkisiakos,0.0,0.0,0.0
 gamma,Promoted,Akrites Sykeon,0.0,0.0,0.0
-gamma,Promoted,Veria,10.7,13.2,2.5
+gamma,Promoted,Veria,10.6,13.2,2.6
 gamma,Promoted,PAS Giannina,5.2,17.4,12.2
-gamma,Promoted,Makedonikos Siatista,0.5,0.4,-0.1
+gamma,Promoted,Makedonikos Siatista,0.6,0.4,-0.2
 gamma,Promoted,Doxa Masxolouriou,0.2,0.2,0.0
 gamma,Promoted,Eordaikos,0.1,0.2,0.1
 gamma,Promoted,Naousa,0.1,0.1,0.0
@@ -375,7 +375,7 @@ gamma,Promoted,Kastoria,0.0,0.0,0.0
 gamma,Promoted,Thyella Katsikas,0.0,0.0,0.0
 gamma,Promoted,M. Alexandros Florinas,0.0,0.0,0.0
 gamma,Promoted,Vatolakkos,0.0,0.0,0.0
-gamma,Promoted,Trikala,57.7,37.8,-19.9
+gamma,Promoted,Trikala,57.1,37.8,-19.3
 gamma,Promoted,Ethnikos Neou Keramidiou,0.9,3.4,2.5
 gamma,Promoted,Ermis Exochis,0.1,0.1,0.0
 gamma,Promoted,Sarakinos,0.0,0.0,0.0
@@ -386,10 +386,10 @@ gamma,Promoted,Rigas Feraios,0.0,0.0,0.0
 gamma,Promoted,Karitsa,0.0,0.0,0.0
 gamma,Promoted,Digenis Neochori,0.0,0.0,0.0
 gamma,Promoted,Iraklis Larissa,0.0,0.0,0.0
-gamma,Promoted,Nea Artaki,23.3,26.2,2.9
+gamma,Promoted,Nea Artaki,23.4,26.2,2.8
 gamma,Promoted,Lamia,1.5,9.0,7.5
-gamma,Promoted,Karystos,0.6,1.0,0.4
-gamma,Promoted,Diagoras Agias Paraskevi,0.5,0.4,-0.1
+gamma,Promoted,Karystos,0.7,1.0,0.3
+gamma,Promoted,Diagoras Agias Paraskevi,0.4,0.4,0.0
 gamma,Promoted,Anagennisi Schimatari,0.2,0.2,0.0
 gamma,Promoted,Tamyniakos,0.0,0.0,0.0
 gamma,Promoted,Asteras Stavros,0.0,0.0,0.0

@@ -45,9 +45,12 @@ def load_config(country_dir: Path) -> dict:
 def _read_csv(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path, dtype={'season': str}, keep_default_na=True, encoding='utf-8')
     df.columns = [c.strip() for c in df.columns]
-    for col in ('home', 'away'):
-        if col in df:
-            df[col] = df[col].astype(str).str.strip()
+    clubs = [c for c in ('home', 'away') if c in df]
+    blank = df[clubs].isna().any(axis=1) | df[clubs].astype(str).apply(lambda s: s.str.strip().eq('')).any(axis=1)
+    if blank.any():
+        raise DataError(f"{path.name}: a club name is missing:\n{_list_rows(df[blank])}")
+    for col in clubs:
+        df[col] = df[col].astype(str).str.strip()
     if 'winner' in df:
         df['winner'] = df['winner'].astype(object).map(lambda v: v if pd.isna(v) else str(v).strip() or None)
     return df
@@ -74,7 +77,8 @@ def _complete_scores(df: pd.DataFrame, where: str, required: bool = False) -> pd
         df[col] = pd.to_numeric(df[col], errors='coerce') if col in df else np.nan
     typed = pd.concat([raw[c].notna() & raw[c].astype(str).str.strip().ne('') if c in raw else df[c].notna()
                        for c in SCORE_COLS], axis=1, keys=SCORE_COLS)
-    odd = ((df[SCORE_COLS].isna() & typed) | (df[SCORE_COLS] < 0) | (df[SCORE_COLS] % 1 > 0)).any(axis=1)
+    odd = ((df[SCORE_COLS].isna() & typed) | (df[SCORE_COLS] < 0) | (df[SCORE_COLS] % 1 > 0)
+           | np.isinf(df[SCORE_COLS])).any(axis=1)
     half = (df['hg'].isna() != df['ag'].isna()) | (df['hg'].isna() & typed.any(axis=1))
     bad = raw[odd | half | (required & df['hg'].isna())]
     if len(bad):
@@ -368,7 +372,7 @@ def check_league(lg: dict, fixtures: pd.DataFrame, played: pd.DataFrame):
 
 
 def check_cup_draw(cup: dict, draw: pd.DataFrame):
-    """Every finished knockout tie must say who went through."""
+    """Every finished knockout tie must say who went through, and `winner` must agree with the score."""
     for r in cup['rounds']:
         for tie, legs in draw[draw['round'] == r['name']].groupby('tie'):
             legs = legs.sort_values('leg')
@@ -381,6 +385,9 @@ def check_cup_draw(cup: dict, draw: pd.DataFrame):
             for m in legs.itertuples():
                 goals[m.home] = goals.get(m.home, 0) + m.hg
                 goals[m.away] = goals.get(m.away, 0) + m.ag
+            for w in legs['winner'].dropna():
+                if goals[w] < max(goals.values()):
+                    raise DataError(f"{cup['draw']}: {r['name']} tie {tie}: winner '{w}' lost on the score - fix the score or `winner`")
             if len(set(goals.values())) == 1 and not legs['winner'].notna().any():
                 last = legs.iloc[-1]
                 raise DataError(f"{cup['draw']}: {r['name']} {last['home']}-{last['away']} finished level - put the club that "

@@ -8,7 +8,9 @@ import pytest
 import yaml
 
 from soccermodel.data import DataError, load_config, load_initial_elo, load_results, validate
+from soccermodel.odds_shadow import odds_shadow
 from soccermodel.pipeline import update
+from soccermodel.shadow import KEY, PROBS, shadow
 
 TOP = [f'T{i}' for i in range(1, 7)]
 LOW = {'1': [f'L{i}' for i in range(1, 5)], '2': [f'M{i}' for i in range(1, 5)]}
@@ -165,16 +167,50 @@ def test_whole_season(country):
     assert end['remaining'] == 0 and set(end['outrights']['Winner %']) == {0.0, 100.0}
 
 
+def test_last_matches_are_scored_once_nothing_is_left_to_play(country):
+    c = country
+    c.config['odds_shadow'] = {'league': 'top', 'k': 0.3, 'tilt': 0.8, 'max_age_days': 365, 'file': 'odds.csv', 'goals_draw': True,
+                               'draw': {'level': 0.37, 'slope': 0.28, 'weight': 0.5, 'cap': 250}}
+    for name in c.files:
+        c.score(name)
+    c.update()
+    old = c.results[c.results['tournament'] == 'TOP']
+    old[['season', 'date', 'home', 'away']].assign(odds1=2.5, oddsX=3.2, odds2=2.9).to_csv(c.dir / 'odds.csv', index=False)
+    m = c.files['top.csv'].iloc[-1]
+    row = {**dict(zip(KEY, ('top', m['date'], m['home'], m['away']))), 'last_run': '2024-01-01 09:00', 'first_run': '2024-01-01 09:00'}
+    for side in ('live', 'shadow', 'draw', 'both', 'goals'):
+        row |= {f'{p}_{side}': v for p, v in zip(PROBS, (.4, .3, .3))}
+    for folder, run in (('shadow', shadow), ('odds_shadow', odds_shadow)):
+        (c.dir / 'out' / folder).mkdir()
+        pd.DataFrame([row]).to_csv(c.dir / 'out' / folder / 'log.csv', index=False)
+        run(c.dir, c.dir / 'out', log=lambda m: None)
+        assert pd.read_csv(c.dir / 'out' / folder / 'prices.csv').empty
+        assert pd.read_csv(c.dir / 'out' / folder / 'score.csv')['matches'].eq(1).all()
+        assert 'nan' not in (c.dir / 'out' / folder / 'README.md').read_text(encoding='utf-8').lower()
+
+
+def test_settings_that_would_silently_spoil_a_forecast_are_refused(country):
+    low, top = country.config['leagues']['low'], country.config['leagues']['top']
+    for league, change, message in ((low, {'markets': {'Promoted': [1, 1]}}, 'another name'),
+                                    (low, {'stakes': {'decided': 5}}, 'share of the simulations'),
+                                    (top, {'phases': top['phases'][:1]}, 'exactly once')):
+        before = dict(league)
+        league.update(change)
+        with pytest.raises(ValueError, match=message):
+            country.update()
+        league.update(before)
+
+
 def test_cup_without_a_draw_is_skipped(country):
     country.files['cup.csv'] = country.files['cup.csv'].iloc[:0]
     out = country.update()
     assert 'cup' not in out['cups'] and any('Cup' in w for w in out['warnings'])
 
 
-def cup_level(c, winner):
+def cup_level(c, winner, leg2=(1, 1)):
     c.score('cup.csv')
     c.add('cup.csv', pd.DataFrame([{'round': 'SF', 'tie': 1, 'leg': leg, 'date': f'2025-02-0{leg}', 'home': h, 'away': a,
-                                    'hg': 1, 'ag': 1, 'winner': winner if leg == 2 else None}
+                                    'hg': leg2[0] if leg == 2 else 1, 'ag': leg2[1] if leg == 2 else 1, 'winner': winner if leg == 2 else None}
                                    for leg, h, a in ((1, 'T1', 'T2'), (2, 'T2', 'T1'))]))
 
 
@@ -189,6 +225,9 @@ MISTAKES = {
     'phase name': (lambda c: c.add('top.csv', round_robin(TOP[:3], '2025-01-01', phase='title')), "unknown phase 'title'"),
     'level cup tie': (lambda c: cup_level(c, None), 'finished level'),
     'cup winner': (lambda c: cup_level(c, 'T9'), "winner 'T9' is not one of the two clubs"),
+    'cup winner who lost': (lambda c: cup_level(c, 'T1', (3, 1)), "winner 'T1' lost on the score"),
+    'infinite score': (lambda c: c.enter('TOP', ('2024-08-20', 'T1', 'T2', np.inf, 1)), 'whole numbers'),
+    'blank club': (lambda c: c.enter('TOP', ('2024-08-20', None, 'T2', 1, 0)), 'club name is missing'),
     'half a score': (lambda c: c.files['top.csv'].reset_index(drop=True).pipe(
         lambda f: c.files.update({'top.csv': f.assign(hg=[1] + [None] * 29, ag=None)})), 'line 2'),
     'deduction': (lambda c: c.config['leagues']['top'].update(adjustments={'T01': -3}), "did you mean 'T1'"),

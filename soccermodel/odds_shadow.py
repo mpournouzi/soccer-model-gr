@@ -300,11 +300,11 @@ def odds_shadow(country_dir: Path, live_dir: Path, fetch: bool = False, log=prin
     today = results['date'].max()
     state = {t: (v if (today - last[t]).days <= int(oc['max_age_days']) else 0.0) for t, v in state.items()}
 
-    live = _read(live_dir / league / 'predictions.csv')
-    if live.empty:
+    live = _read(live_dir / league / 'predictions.csv')      # no rows: nothing left to play, but the last matches still get scored
+    if 'prob1' not in live:
         raise DataError(f"no live predictions in {live_dir / league}: run `update` first")
     lp = [live[c].to_numpy(float) for c in PROBS]
-    sh, sa = live['home'].map(state).fillna(0.0), live['away'].map(state).fillna(0.0)
+    sh, sa = live['home'].map(state).astype(float).fillna(0.0), live['away'].map(state).astype(float).fillna(0.0)
     prices = live[['date', 'home', 'away']].assign(competition=league)[KEY]
     goal_draws = None
     if oc.get('goals_draw'):
@@ -354,7 +354,7 @@ def odds_shadow(country_dir: Path, live_dir: Path, fetch: bool = False, log=prin
                  f"raises the draw in even matches and lowers it in one-sided ones (level {dc['level']}, slope {dc['slope']}, "
                  f"weight {dc['weight']}" + (f", the same for every gap above {dc['cap']} points" if 'cap' in dc else '') + f"). The largest changes each way:\n\n"
                  f"{_table(d[KEY[1:] + ['probX_live', 'probX_draw', 'change', 'oddsX_live', 'oddsX_draw'] + (['probX_goals', 'oddsX_goals'] if goal_draws else [])])}")
-    if goal_draws:
+    if goal_draws and len(live):
         draws += (f"\n## Draws from goals\n\nThe draw a goals model gives, with goals rising {100 * (np.exp(goal_draws.rise) - 1):.1f}% per 100 "
                   f"points of rating gap as in the over/under prices. The average over past matches stays at the real draw rate, and there is no setting of its own.\n\n"
                   + _table(pd.DataFrame([{'rating gap': g, 'draw live %': round(100 * float(davidson(g, live_nu)[1]), 1),

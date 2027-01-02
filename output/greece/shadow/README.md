@@ -1,6 +1,6 @@
 # Comparison: ratings with uncertainty v plain Elo
 
-There are two ways to rate the clubs ([step 3](../../../docs/PIPELINE.md#3-rate-every-club)). The published odds use **ratings with uncertainty**, called "live" here. This page prices the same matches with **plain Elo**, called "shadow", to see which forecasts better. It doesn't affect the published odds. Run 2026-12-29 07:15 UTC.
+There are two ways to rate the clubs ([step 3](../../../docs/PIPELINE.md#3-rate-every-club)). The published odds use **ratings with uncertainty**, called "live" here. This page prices the same matches with **plain Elo**, called "shadow", to see which forecasts better. It doesn't affect the published odds. Run 2027-01-02 09:45 UTC.
 
 ## Score so far
 
